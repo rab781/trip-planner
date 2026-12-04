@@ -6,6 +6,8 @@ use App\Helpers\DistanceHelper;
 use App\Models\Destination;
 use App\Models\Itinerary;
 use App\Models\ItineraryItem;
+use App\Models\ItineraryItemDetail;
+use App\Models\TicketVariant;
 use Illuminate\Support\Collection;
 
 class ItineraryService
@@ -250,6 +252,87 @@ class ItineraryService
         }
 
         return $items->fresh();
+    }
+
+    /**
+     * True when any ticket variant does not belong to the destination it was
+     * selected for.
+     *
+     * @param array $pairs List of ['destination_id' => int, 'ticket_variant_ids' => int[]]
+     */
+    public function hasForeignTicketVariant(array $pairs): bool
+    {
+        $variantIds = collect($pairs)->pluck('ticket_variant_ids')->flatten()->unique()->filter()->values();
+
+        if ($variantIds->isEmpty()) {
+            return false;
+        }
+
+        $ownerByVariant = TicketVariant::whereIn('id', $variantIds)->pluck('destination_id', 'id');
+
+        foreach ($pairs as $pair) {
+            foreach ($pair['ticket_variant_ids'] ?? [] as $variantId) {
+                if (!isset($ownerByVariant[$variantId]) || (int) $ownerByVariant[$variantId] !== (int) $pair['destination_id']) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Save ticket selections for items that were just inserted.
+     * Each selection is one row in itinerary_item_details with
+     * quantity = total pax and sub_total = price x quantity.
+     *
+     * @param Itinerary $itinerary
+     * @param array $selectionsByItem Keyed by "{day_number}-{sequence_order}" => ticket variant ids
+     */
+    public function storeTicketSelections(Itinerary $itinerary, array $selectionsByItem): void
+    {
+        $selectionsByItem = array_filter($selectionsByItem, fn($ids) => !empty($ids));
+        if (empty($selectionsByItem)) {
+            return;
+        }
+
+        $itemsByKey = ItineraryItem::where('itinerary_id', $itinerary->id)
+            ->get()
+            ->keyBy(fn($item) => $item->day_number . '-' . $item->sequence_order);
+
+        $variants = TicketVariant::whereIn('id', collect($selectionsByItem)->flatten()->unique())
+            ->get()
+            ->keyBy('id');
+
+        $quantity = (int) $itinerary->total_pax_count;
+        $rows = [];
+
+        foreach ($selectionsByItem as $key => $variantIds) {
+            $item = $itemsByKey->get($key);
+            if (!$item) {
+                continue;
+            }
+
+            foreach (array_unique($variantIds) as $variantId) {
+                $variant = $variants->get($variantId);
+                if (!$variant) {
+                    continue;
+                }
+
+                $rows[] = [
+                    'itinerary_item_id' => $item->id,
+                    'ticket_variant_id' => $variant->id,
+                    'quantity' => $quantity,
+                    'sub_total' => $variant->price * $quantity,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ];
+            }
+        }
+
+        if (!empty($rows)) {
+            ItineraryItemDetail::insert($rows);
+        }
     }
 
     /**

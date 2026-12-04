@@ -10,6 +10,8 @@ use App\Http\Controllers\Controller;
 use App\Services\ItineraryService;
 use App\Services\ItineraryGeneratorService;
 use App\Helpers\DistanceHelper;
+use App\Models\ItineraryItemDetail;
+use Illuminate\Validation\ValidationException;
 
 class ItineraryController extends Controller
 {
@@ -34,6 +36,7 @@ class ItineraryController extends Controller
     // Post /api/itineraries
     public function store(Request $request, ItineraryService $itineraryService)
     {
+
         $validated = $request->validate([
             'city_id' => 'required|exists:cities,id',
             'title' => 'required|string|max:255',
@@ -48,7 +51,27 @@ class ItineraryController extends Controller
             'days.*.day' => 'required_with:days|integer|min:1',
             'days.*.destinations' => 'required_with:days|array',
             'days.*.destinations.*.id' => 'required_with:days|exists:destinations,id',
+            'days.*.destinations.*.ticket_variant_ids' => 'nullable|array',
+            'days.*.destinations.*.ticket_variant_ids.*' => 'integer',
         ]);
+
+        // Ticket variants must belong to the destination they are selected for
+        $ticketPairs = [];
+        foreach ($validated['days'] ?? [] as $dayData) {
+            foreach ($dayData['destinations'] as $destData) {
+                if (is_array($destData)) {
+                    $ticketPairs[] = [
+                        'destination_id' => $destData['id'],
+                        'ticket_variant_ids' => $destData['ticket_variant_ids'] ?? [],
+                    ];
+                }
+            }
+        }
+        if ($itineraryService->hasForeignTicketVariant($ticketPairs)) {
+            throw ValidationException::withMessages([
+                'days' => ['Varian tiket tidak sesuai dengan destinasinya.'],
+            ]);
+        }
 
         $validated['user_id'] = $request->user()->id;
 
@@ -59,6 +82,9 @@ class ItineraryController extends Controller
 
         try {
             $itinerary = DB::transaction(function () use ($validated, $totalDays, $itineraryService) {
+                // Selected ticket variants keyed by "{day}-{sequence}", saved after the items exist
+                $ticketSelections = [];
+
                 // Create the itinerary
                 $itinerary = Itinerary::create([
                     'user_id' => $validated['user_id'],
@@ -131,6 +157,10 @@ class ItineraryController extends Controller
                                 'updated_at' => now(),
                             ];
 
+                            if (is_array($destData) && !empty($destData['ticket_variant_ids'])) {
+                                $ticketSelections[$dayNumber . '-' . $sequence] = $destData['ticket_variant_ids'];
+                            }
+
                             $prevDestination = $destination;
                             $sequence++;
                         }
@@ -194,6 +224,8 @@ class ItineraryController extends Controller
                 if (!empty($itemsToInsert)) {
                     ItineraryItem::insert($itemsToInsert);
                 }
+
+                $itineraryService->storeTicketSelections($itinerary, $ticketSelections);
 
                 return $itinerary;
             });
@@ -401,12 +433,34 @@ class ItineraryController extends Controller
             'items.*.destination_id' => 'required|exists:destinations,id',
             'items.*.day_number' => 'required|integer|min:1',
             'items.*.sequence_order' => 'required|integer|min:1',
+            'items.*.ticket_variant_ids' => 'nullable|array',
+            'items.*.ticket_variant_ids.*' => 'integer',
         ]);
+
+        // Ticket variants must belong to the destination they are selected for
+        $ticketPairs = collect($validated['items'])->map(fn($item) => [
+            'destination_id' => $item['destination_id'],
+            'ticket_variant_ids' => $item['ticket_variant_ids'] ?? [],
+        ])->all();
+
+        if ($itineraryService->hasForeignTicketVariant($ticketPairs)) {
+            throw ValidationException::withMessages([
+                'items' => ['Varian tiket tidak sesuai dengan destinasinya.'],
+            ]);
+        }
 
         try {
             DB::transaction(function () use ($itinerary, $validated, $itineraryService) {
+                // Ticket selections are replaced together with the items they belong to
+                ItineraryItemDetail::whereIn(
+                    'itinerary_item_id',
+                    $itinerary->itineraryItems()->select('id')
+                )->delete();
+
                 // Delete all existing items
                 $itinerary->itineraryItems()->delete();
+
+                $ticketSelections = [];
 
                 // Pre-fetch all destinations to avoid N+1 query problem
                 $allDestIds = collect($validated['items'])->pluck('destination_id')->unique()->toArray();
@@ -454,6 +508,10 @@ class ItineraryController extends Controller
                             'updated_at' => now(),
                         ];
 
+                        if (!empty($itemData['ticket_variant_ids'])) {
+                            $ticketSelections[$dayNumber . '-' . $sequence] = $itemData['ticket_variant_ids'];
+                        }
+
                         $prevDestination = $destination;
                         $sequence++;
                     }
@@ -462,6 +520,8 @@ class ItineraryController extends Controller
                 if (!empty($itemsToInsert)) {
                     ItineraryItem::insert($itemsToInsert);
                 }
+
+                $itineraryService->storeTicketSelections($itinerary, $ticketSelections);
             });
 
             // Reload with items

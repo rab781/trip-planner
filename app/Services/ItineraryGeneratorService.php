@@ -504,6 +504,14 @@ class ItineraryGeneratorService
                     'score' => $dest->calculated_score ?? 0,
                     'badges' => $dest->badges ?? [],
                     'min_ticket_price' => $dest->min_ticket_price ?? 0,
+                    'ticket_variants' => $dest->ticketVariants
+                        ->map(fn($ticket) => [
+                            'id' => $ticket->id,
+                            'name' => $ticket->name,
+                            'price' => (float) $ticket->price,
+                            'is_mandatory' => (bool) $ticket->is_mandatory,
+                        ])
+                        ->values(),
                     'avg_duration' => $dest->avg_visit_duration_minutes,
                     'rating' => (float) $dest->rating,
                     'opening_time' => $dest->opening_time,

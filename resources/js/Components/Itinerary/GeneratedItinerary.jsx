@@ -17,11 +17,13 @@ import {
 import DestinationBadges from './DestinationBadges';
 import DestinationDetailPanel from './DestinationDetailPanel';
 import DestinationReplacementModal from './DestinationReplacementModal';
+import TicketSelector from './TicketSelector';
+import { selectedTicketIds } from './ticketSelection';
 
 /**
  * Sortable Destination Card
  */
-function SortableDestinationCard({ destination, index, onViewDetail, onReplace, onRemove }) {
+function SortableDestinationCard({ destination, index, onViewDetail, onReplace, onRemove, onTicketsChange }) {
     const {
         attributes,
         listeners,
@@ -109,6 +111,14 @@ function SortableDestinationCard({ destination, index, onViewDetail, onReplace, 
                         </div>
                     )}
 
+                    {/* Ticket variants */}
+                    <TicketSelector
+                        ticketVariants={destination.ticket_variants ?? []}
+                        selectedIds={selectedTicketIds(destination)}
+                        onChange={(ids) => onTicketsChange(destination, ids)}
+                        className="mt-3"
+                    />
+
                     {/* Actions */}
                     <div className="flex items-center gap-1 mt-4 pt-3 border-t border-gray-100 dark:border-gray-700/50 opacity-0 group-hover:opacity-100 transition-opacity">
                         <button
@@ -152,7 +162,8 @@ function DaySection({
     onViewDetail,
     onReplace,
     onRemove,
-    onReorder
+    onReorder,
+    onTicketsChange
 }) {
     const contentId = useId();
     const sensors = useSensors(
@@ -245,6 +256,7 @@ function DaySection({
                                             onViewDetail={onViewDetail}
                                             onReplace={onReplace}
                                             onRemove={onRemove}
+                                            onTicketsChange={onTicketsChange}
                                         />
                                     ))}
                                 </div>
@@ -312,6 +324,20 @@ export default function GeneratedItinerary({
         const newDays = days.map(day =>
             day.day === dayNum
                 ? { ...day, destinations: newDestinations }
+                : day
+        );
+        onDaysChange(newDays);
+    };
+
+    const handleTicketsChange = (dayNum, destination, ticketIds) => {
+        const newDays = days.map(day =>
+            day.day === dayNum
+                ? {
+                    ...day,
+                    destinations: day.destinations.map(d =>
+                        d.id === destination.id ? { ...d, ticket_variant_ids: ticketIds } : d
+                    ),
+                }
                 : day
         );
         onDaysChange(newDays);
@@ -415,6 +441,7 @@ export default function GeneratedItinerary({
                         onReplace={handleReplace}
                         onRemove={handleRemove}
                         onReorder={handleReorder}
+                        onTicketsChange={(destination, ticketIds) => handleTicketsChange(day.day, destination, ticketIds)}
                     />
                 ))}
             </div>

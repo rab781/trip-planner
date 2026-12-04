@@ -5,11 +5,28 @@ import MapWithSidebar from '@/Components/Map/MapWithSidebar';
 import DraggableList from '@/Components/Itinerary/DraggableList';
 import DayTabs from '@/Components/Itinerary/DayTabs';
 import BudgetSummary from '@/Components/Itinerary/BudgetSummary';
+import TicketSelector from '@/Components/Itinerary/TicketSelector';
+import { mandatoryTicketIds } from '@/Components/Itinerary/ticketSelection';
 import {
     ArrowLeftIcon,
     CheckIcon,
     PlusIcon,
 } from '@heroicons/react/24/outline';
+
+/**
+ * Give every item the ticket variant ids it already has, so saving keeps them.
+ */
+function withTicketSelections(itemsByDayProp) {
+    return Object.fromEntries(
+        Object.entries(itemsByDayProp).map(([day, dayItems]) => [
+            day,
+            dayItems.map(item => ({
+                ...item,
+                ticket_variant_ids: (item.itinerary_item_details ?? []).map(detail => detail.ticket_variant_id),
+            })),
+        ])
+    );
+}
 
 /**
  * Itinerary Edit Page - Edit existing itinerary
@@ -26,7 +43,7 @@ export default function Edit({
     destinations = [],
 }) {
     const [activeDay, setActiveDay] = useState(1);
-    const [items, setItems] = useState(itemsByDay);
+    const [items, setItems] = useState(() => withTicketSelections(itemsByDay));
     const [currentBudget, setCurrentBudget] = useState(budget);
     const [isSaving, setIsSaving] = useState(false);
     const [showDestinationPicker, setShowDestinationPicker] = useState(false);
@@ -106,6 +123,19 @@ export default function Edit({
         }));
     }, [activeDay]);
 
+    // Handle ticket selection change for one item (applied on save)
+    const handleTicketsChange = useCallback((itemId, ticketIds) => {
+        setItems(prev => {
+            const next = {};
+            for (const day in prev) {
+                next[day] = prev[day].map(item =>
+                    item.id === itemId ? { ...item, ticket_variant_ids: ticketIds } : item
+                );
+            }
+            return next;
+        });
+    }, []);
+
     // Handle add destination
     const handleAddDestination = useCallback((destination) => {
         if (allSelectedIds.includes(destination.id)) {
@@ -129,6 +159,7 @@ export default function Edit({
                 sequence_order: currentDayItems.length + 1,
                 dist_from_prev_km: 0,
                 est_transport_cost: 0,
+                ticket_variant_ids: mandatoryTicketIds(destination.ticket_variants ?? []),
             };
 
             setItems(prev => ({
@@ -158,6 +189,7 @@ export default function Edit({
                         destination_id: item.destination?.id || item.destination_id,
                         day_number: parseInt(dayNumber),
                         sequence_order: index + 1,
+                        ticket_variant_ids: item.ticket_variant_ids ?? [],
                     });
                 });
             });
@@ -378,6 +410,25 @@ export default function Edit({
                                             onRemove={handleRemoveItem}
                                             showTransport={true}
                                         />
+
+                                        {/* Ticket variants per destination of the active day */}
+                                        {currentDayItems.some(item => (item.destination?.ticket_variants ?? []).length > 0) && (
+                                            <div className="mt-6 space-y-4">
+                                                <h4 className="text-sm font-bold text-gray-900 dark:text-white">Tiket</h4>
+                                                {currentDayItems.map(item => (
+                                                    <div key={item.id} className="glass-card rounded-2xl p-4">
+                                                        <p className="text-sm font-semibold text-gray-900 dark:text-white mb-2">
+                                                            {item.destination?.name}
+                                                        </p>
+                                                        <TicketSelector
+                                                            ticketVariants={item.destination?.ticket_variants ?? []}
+                                                            selectedIds={item.ticket_variant_ids ?? []}
+                                                            onChange={(ids) => handleTicketsChange(item.id, ids)}
+                                                        />
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        )}
 
                                         {/* Add destination button */}
                                         <button
