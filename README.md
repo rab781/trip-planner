@@ -40,7 +40,7 @@ pnpm run dev > /dev/null 2>&1 &
 
 ## Installation
 
-**Prerequisites**: PHP 8.3+, Composer 2.9.5+, Node.js (with `pnpm`), and SQLite.
+**Prerequisites**: PHP 8.3.37+ or 8.4.28+ (the patched releases), Composer 2.9.5+, Node.js with `pnpm`, and SQLite. Laravel is pinned to 12.74.0 or newer in `composer.lock`.
 
 1. **Clone the project** to your local machine.
 2. **Install backend dependencies** using Composer:
@@ -99,7 +99,7 @@ Key environment variables in your `.env` file govern system behavior:
 
 ### Advanced Usage: AI Itinerary Generation
 
-You generate optimized daily itineraries by passing destination IDs to the AI generator endpoint. The system automatically groups destinations by zone, sorts them using a nearest-neighbor algorithm, and calculates estimated transport costs based on the pax count.
+You generate an optimized itinerary by sending a city, a date range, the pax count, and category IDs to the generator endpoint. The system picks destinations from those categories, groups them by zone, sorts them with a nearest-neighbor algorithm, and estimates transport costs from the pax count. Requests are limited to 5 per minute per user.
 
 ```bash
 curl -X POST http://localhost:8000/api/itineraries/generate \
@@ -108,23 +108,51 @@ curl -X POST http://localhost:8000/api/itineraries/generate \
   -H "Accept: application/json" \
   -d '{
     "city_id": 1,
-    "start_date": "2025-06-01",
-    "end_date": "2025-06-03",
-    "categories": ["sightseeing", "food", "nightlife"],
-    "destination_ids": [1, 4, 7, 12],
-    "total_pax_count": 2
+    "start_date": "2026-12-10",
+    "end_date": "2026-12-12",
+    "total_pax_count": 2,
+    "transportation_preference": "CAR",
+    "categories": [1, 2],
+    "priority": "balanced",
+    "pace": "normal"
   }'
 ```
-*Note: The system requires explicit SSL verification for cURL requests in production environments.*
+
+*Note: Outbound calls to Chutes AI verify TLS certificates (`CURLOPT_SSL_VERIFYPEER` is `true` in the streaming endpoint). Do not disable certificate verification in production.*
 
 ## API Reference
 
-The application exposes several RESTful endpoints. Public endpoints do not require authentication, while protected endpoints require a Sanctum Bearer token. See the complete and authoritative API specification in [openapi.yml](./openapi.yml).
+The application exposes RESTful endpoints under `/api`. Public endpoints do not require authentication; protected endpoints require a Sanctum Bearer token. The complete and authoritative specification is [openapi.yml](./openapi.yml).
+
+| Area | Method and path | Auth |
+|------|-----------------|------|
+| Reference data | `GET /api/cities`, `GET /api/cities/{id}`, `GET /api/cities/{id}/zones` | Public |
+| | `GET /api/zones`, `GET /api/zones/{id}`, `GET /api/zones/{id}/destination` | Public |
+| | `GET /api/categories`, `GET /api/categories/{id}` | Public |
+| | `GET /api/destinations`, `GET /api/destinations/{id}`, `GET /api/transport-rates` | Public |
+| Chatbot | `POST /api/chat`, `POST /api/chat/stream` (rate limited; returns 503 if Chutes AI is unavailable) | Public |
+| Itineraries | `GET, POST /api/itineraries`; `GET, PUT, DELETE /api/itineraries/{id}` | Sanctum |
+| | `PUT /api/itineraries/{id}/reorder`, `PUT /api/itineraries/{id}/sync-items` | Sanctum |
+| | `DELETE /api/itinerary-items/{id}` | Sanctum (owner only) |
+| Lodgings | `GET, POST /api/itineraries/{id}/lodgings`; `PUT, DELETE /api/itineraries/{id}/lodgings/{lodgingId}` | Sanctum (owner only) |
+| Generator | `POST /api/itineraries/generate`, `regenerate-day`, `suggest-replacement` (5 per minute) | Sanctum |
+| Admin | `GET /api/admin/stats` | Sanctum, admin role |
+
+Admin pages (destinations, categories, zones, users, reports) are web pages under `/admin`, not JSON endpoints.
+
+## Testing
+
+```bash
+php artisan test
+pnpm run build
+```
+
+Or use `composer test`, which clears the config cache and runs `php artisan test`.
 
 ## Contributing
 
 We welcome contributions! Please review our coding standards:
-- Always run `php artisan test` and verify the frontend builds successfully (for example, by running `npm run build`) before creating a PR.
+- Always run `php artisan test` and verify the frontend builds successfully (`pnpm run build`) before creating a PR.
 - Add comments explaining any performance optimizations.
 - Ensure all new API routes have corresponding documentation updates.
 

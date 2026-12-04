@@ -278,10 +278,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Itinerary'
-        '400':
-          $ref: '#/components/responses/ValidationError'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/ValidationError'
   /itineraries/{id}:
     get:
       summary: Get an itinerary
@@ -393,7 +393,7 @@ paths:
   /itineraries/{id}/sync-items:
     put:
       summary: Sync items for an itinerary
-      description: Synchronize the items within a specific itinerary, adding or removing destinations as needed.
+      description: Replace the items of an itinerary with the given list. Each item may carry the ticket variants chosen for its destination; a variant that does not belong to that destination returns 422.
       tags: [Itineraries]
       security:
         - bearerAuth: []
@@ -404,14 +404,7 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              properties:
-                item_ids:
-                  type: array
-                  items:
-                    type: integer
-              required:
-                - item_ids
+              $ref: '#/components/schemas/SyncItemsRequest'
       responses:
         '200':
           description: Items synced
@@ -419,6 +412,114 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Itinerary'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /itineraries/{id}/lodgings:
+    parameters:
+      - $ref: '#/components/parameters/IdParam'
+    get:
+      summary: List lodgings of an itinerary
+      description: Lodgings (penginapan) of the itinerary, ordered by check-in date. Only the owner can read them; other users receive 404.
+      tags: [Lodgings]
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Lodgings retrieved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Lodging'
+                  message:
+                    type: string
+                    example: "Lodgings retrieved successfully"
+                  status:
+                    type: integer
+                    example: 200
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      summary: Add a lodging to an itinerary
+      description: "Create a lodging. total_cost is computed as cost_per_night multiplied by the number of nights (check_out_date minus check_in_date). check_out_date must be after check_in_date."
+      tags: [Lodgings]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LodgingRequest'
+      responses:
+        '201':
+          description: Lodging created; the response includes the recalculated budget
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LodgingResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /itineraries/{id}/lodgings/{lodgingId}:
+    parameters:
+      - $ref: '#/components/parameters/IdParam'
+      - name: lodgingId
+        in: path
+        required: true
+        schema:
+          type: integer
+    put:
+      summary: Update a lodging
+      description: Update a lodging. All fields are optional; the check-in/check-out order and total_cost are recalculated from the stored values.
+      tags: [Lodgings]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LodgingUpdateRequest'
+      responses:
+        '200':
+          description: Lodging updated; the response includes the recalculated budget
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LodgingResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    delete:
+      summary: Delete a lodging
+      description: Delete a lodging from the itinerary and return the recalculated budget.
+      tags: [Lodgings]
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Lodging deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LodgingResponse'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -712,12 +813,16 @@ components:
     CreateItineraryRequest:
       type: object
       properties:
-        name:
-          type: string
-          example: "Bali Trip 2025"
         city_id:
           type: integer
           example: 1
+        title:
+          type: string
+          maxLength: 255
+          example: "Bali Trip 2025"
+        description:
+          type: string
+          nullable: true
         start_date:
           type: string
           format: date
@@ -725,11 +830,167 @@ components:
         end_date:
           type: string
           format: date
+          description: Must be on or after start_date (422 otherwise).
           example: "2025-06-03"
         total_pax_count:
           type: integer
+          minimum: 1
+          description: Must be at least 1 (422 otherwise).
           example: 2
-      required: [name, city_id, start_date, end_date, total_pax_count]
+        transportation_preference:
+          type: string
+          enum: [MOTOR, CAR]
+        destination_ids:
+          type: array
+          nullable: true
+          items:
+            type: integer
+        days:
+          type: array
+          nullable: true
+          description: Optional day-by-day plan. Each destination may carry the ticket variants chosen for it.
+          items:
+            $ref: '#/components/schemas/ItineraryDayInput'
+      required: [city_id, title, start_date, end_date, total_pax_count, transportation_preference]
+    ItineraryDayInput:
+      type: object
+      properties:
+        day:
+          type: integer
+          minimum: 1
+          example: 1
+        destinations:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+                description: Destination id.
+              ticket_variant_ids:
+                type: array
+                nullable: true
+                description: Ticket variants chosen for this destination. Each must belong to that destination (422 otherwise). Saved with sub_total = price x quantity.
+                items:
+                  type: integer
+            required: [id]
+      required: [day, destinations]
+    SyncItemsRequest:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              destination_id:
+                type: integer
+              day_number:
+                type: integer
+                minimum: 1
+              sequence_order:
+                type: integer
+                minimum: 1
+              ticket_variant_ids:
+                type: array
+                nullable: true
+                description: Ticket variants chosen for this destination. Each must belong to destination_id (422 otherwise).
+                items:
+                  type: integer
+            required: [destination_id, day_number, sequence_order]
+      required: [items]
+    Lodging:
+      type: object
+      properties:
+        id:
+          type: integer
+        itinerary_id:
+          type: integer
+        name:
+          type: string
+          example: "Hotel Bali Sunset"
+        latitude:
+          type: number
+          nullable: true
+        longitude:
+          type: number
+          nullable: true
+        check_in_date:
+          type: string
+          format: date
+        check_out_date:
+          type: string
+          format: date
+        cost_per_night:
+          type: number
+          example: 500000
+        total_cost:
+          type: number
+          description: cost_per_night x nights.
+          example: 1500000
+    LodgingRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 255
+        latitude:
+          type: number
+          nullable: true
+          minimum: -90
+          maximum: 90
+        longitude:
+          type: number
+          nullable: true
+          minimum: -180
+          maximum: 180
+        check_in_date:
+          type: string
+          format: date
+        check_out_date:
+          type: string
+          format: date
+          description: Must be after check_in_date.
+        cost_per_night:
+          type: number
+          minimum: 0
+      required: [name, check_in_date, check_out_date, cost_per_night]
+    LodgingUpdateRequest:
+      type: object
+      description: Same fields as LodgingRequest, all optional.
+      properties:
+        name:
+          type: string
+          maxLength: 255
+        latitude:
+          type: number
+          nullable: true
+        longitude:
+          type: number
+          nullable: true
+        check_in_date:
+          type: string
+          format: date
+        check_out_date:
+          type: string
+          format: date
+        cost_per_night:
+          type: number
+          minimum: 0
+    LodgingResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/Lodging'
+        budget:
+          type: object
+          description: Budget breakdown recalculated after the change (calculateBudgetBreakdown).
+        message:
+          type: string
+          example: "Lodging created successfully"
+        status:
+          type: integer
+          example: 201
     UpdateItineraryRequest:
       type: object
       properties:
