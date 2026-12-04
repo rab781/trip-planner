@@ -24,3 +24,5 @@ Homestead.yaml
 Thumbs.db
 PROJECT_PLAN.md
 public/videos/*.mov
+
+*.orig
