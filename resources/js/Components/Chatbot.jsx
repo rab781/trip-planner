@@ -57,6 +57,9 @@ export default function Chatbot() {
 
             if (data.success) {
                 return data.message;
+            } else if (response.status === 503 && data.message) {
+                // Chatbot unavailable or misconfigured: the server message is already user-facing.
+                return `${data.message} 🙏`;
             } else {
                 return 'Maaf, saya mengalami kesulitan memproses pesan Anda. Silakan coba lagi. 😔';
             }

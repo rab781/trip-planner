@@ -8,6 +8,17 @@ use Illuminate\Support\Facades\Log;
 
 class ChatController extends Controller
 {
+    /**
+     * Shown to the user whenever Chutes AI cannot answer (timeout, HTTP error, bad payload).
+     * Internal details go to the log only, never to the response.
+     */
+    private const UNAVAILABLE_MESSAGE = 'Maaf, layanan chatbot sedang mengalami gangguan. Silakan coba beberapa saat lagi.';
+
+    /**
+     * Shown when the server has no Chutes API token configured.
+     */
+    private const MISCONFIGURED_MESSAGE = 'Chatbot belum dikonfigurasi dengan benar. Hubungi administrator.';
+
     public function sendMessage(Request $request)
     {
         $request->validate([
@@ -96,8 +107,8 @@ PENTING: Jangan panjang lebar. Langsung jawab inti pertanyaan. JANGAN gunakan ta
                 Log::error('Chutes AI API Token not configured');
                 return response()->json([
                     'success' => false,
-                    'message' => 'Chatbot belum dikonfigurasi dengan benar. Hubungi administrator.'
-                ], 500);
+                    'message' => self::MISCONFIGURED_MESSAGE
+                ], 503);
             }
 
             // Call Chutes AI API
@@ -141,7 +152,7 @@ PENTING: Jangan panjang lebar. Langsung jawab inti pertanyaan. JANGAN gunakan ta
                     return response()->json([
                         'success' => false,
                         'message' => 'Maaf, format response dari AI tidak sesuai. Silakan coba lagi.'
-                    ], 500);
+                    ], 503);
                 }
 
                 // Clean up response
@@ -159,18 +170,20 @@ PENTING: Jangan panjang lebar. Langsung jawab inti pertanyaan. JANGAN gunakan ta
 
                 return response()->json([
                     'success' => false,
-                    'message' => 'Maaf, layanan chatbot sedang mengalami gangguan. Silakan coba beberapa saat lagi.'
-                ], 500);
+                    'message' => self::UNAVAILABLE_MESSAGE
+                ], 503);
             }
         } catch (\Exception $e) {
+            // Covers connection errors and timeouts (Illuminate ConnectionException).
             Log::error('Chat API Exception', [
+                'exception' => $e::class,
                 'error' => $e->getMessage()
             ]);
 
             return response()->json([
                 'success' => false,
-                'message' => 'Terjadi kesalahan pada sistem. Silakan coba lagi.'
-            ], 500);
+                'message' => self::UNAVAILABLE_MESSAGE
+            ], 503);
         }
     }
 
@@ -199,6 +212,16 @@ PENTING: Jangan panjang lebar. Langsung jawab inti pertanyaan. JANGAN gunakan ta
         }
 
         $messages[] = ['role' => 'user', 'content' => $userMessage];
+
+        // Check the token before opening the stream, so a missing token is a plain 503
+        // JSON response instead of an empty event stream.
+        if (empty(config('services.chutes.api_token'))) {
+            Log::error('Chutes AI API Token not configured');
+            return response()->json([
+                'success' => false,
+                'message' => self::MISCONFIGURED_MESSAGE
+            ], 503);
+        }
 
         return response()->stream(function () use ($messages) {
             $ch = curl_init('https://llm.chutes.ai/v1/chat/completions');
@@ -233,7 +256,19 @@ PENTING: Jangan panjang lebar. Langsung jawab inti pertanyaan. JANGAN gunakan ta
                 }
             ]);
 
-            curl_exec($ch);
+            $ok = curl_exec($ch);
+
+            if ($ok === false) {
+                // The stream has already started, so the status code cannot change.
+                // Send a readable error event instead of ending silently.
+                Log::error('Chutes AI stream failed', ['error' => curl_error($ch)]);
+                echo 'data: ' . json_encode([
+                    'success' => false,
+                    'message' => self::UNAVAILABLE_MESSAGE,
+                ]) . "\n\n";
+                flush();
+            }
+
             curl_close($ch);
         }, 200, [
             'Content-Type' => 'text/event-stream',
