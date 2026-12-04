@@ -45,6 +45,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
 
     Route::put('/itineraries/{id}/reorder', [ItineraryController::class, 'reorder']);
     Route::put('/itineraries/{id}/sync-items', [ItineraryController::class, 'syncItems']);
+    Route::delete('/itinerary-items/{id}', [ItineraryController::class, 'destroyItem']);
 
     // AI-powered itinerary generation
     Route::middleware(['throttle:5,1'])->group(function () {

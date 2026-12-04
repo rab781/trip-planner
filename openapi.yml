@@ -423,6 +423,39 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+  /itinerary-items/{id}:
+    delete:
+      summary: Delete an itinerary item
+      description: Remove one destination from an itinerary, including its ticket details. The remaining items on the same day are renumbered and their distances and transport costs recalculated. Only the itinerary owner can delete items; other users receive 404.
+      tags: [Itineraries]
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          description: Itinerary item deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Itinerary item deleted successfully"
+                  data:
+                    type: object
+                    properties:
+                      items:
+                        type: array
+                        items:
+                          type: object
+                      budget:
+                        type: object
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /itineraries/generate:
     post:
       summary: Generate an itinerary

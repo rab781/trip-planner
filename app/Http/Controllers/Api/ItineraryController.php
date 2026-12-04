@@ -327,6 +327,60 @@ class ItineraryController extends Controller
     }
 
     /**
+     * Delete a single itinerary item, then renumber and recalculate the rest of its day.
+     * DELETE /api/itinerary-items/{id}
+     */
+    public function destroyItem(Request $request, $id, ItineraryService $itineraryService)
+    {
+        // Scoping through the parent itinerary keeps other users' items invisible (404).
+        $item = ItineraryItem::whereHas('itinerary', function ($query) use ($request) {
+            $query->where('user_id', $request->user()->id);
+        })->find($id);
+
+        if (!$item) {
+            return response()->json(
+                [
+                    'data' => null,
+                    'message' => 'Itinerary item not found',
+                    'status' => 404,
+                ],
+                404
+            );
+        }
+
+        $itinerary = $item->itinerary;
+        $dayNumber = $item->day_number;
+
+        $recalculated = DB::transaction(function () use ($item, $itinerary, $dayNumber, $itineraryService) {
+            $item->itineraryItemDetails()->delete();
+            $item->delete();
+
+            // Remaining items on the same day, in their current order
+            $remainingIds = ItineraryItem::where('itinerary_id', $itinerary->id)
+                ->where('day_number', $dayNumber)
+                ->orderBy('sequence_order')
+                ->pluck('id')
+                ->toArray();
+
+            return $itineraryService->recalculateAfterReorder($itinerary, $remainingIds);
+        });
+
+        $itinerary->load(['itineraryItems.destination', 'itineraryItems.itineraryItemDetails']);
+        $budgetBreakdown = $itineraryService->calculateBudgetBreakdown($itinerary);
+
+        return response()->json(
+            [
+                'data' => [
+                    'items' => $recalculated,
+                    'budget' => $budgetBreakdown,
+                ],
+                'message' => 'Itinerary item deleted successfully',
+                'status' => 200,
+            ]
+        );
+    }
+
+    /**
      * Sync itinerary items - add new items and remove deleted ones
      * PUT /api/itineraries/{id}/sync-items
      */
