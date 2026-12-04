@@ -29,11 +29,14 @@ class Itinerary extends Model
         return $this->start_date->diffInDays($this->end_date) + 1;
     }
 
+    /**
+     * Total estimated budget, computed the same way as the budget breakdown
+     * shown on the itinerary pages (transport + tickets + lodging + food).
+     */
     public function getEstimatedBudgetAttribute()
     {
-        $itemTotal = $this->itineraryItems->sum('total_cost');
-        $lodgingTotal = $this->itineraryLodgings->sum('total_cost');
-        return $itemTotal + $lodgingTotal;
+        return app(\App\Services\ItineraryService::class)
+            ->calculateBudgetBreakdown($this)['total_budget'];
     }
 
     public function user()

@@ -38,6 +38,19 @@ class Destination extends Model
         'food_price_range' => 'array',
     ];
 
+    // The itinerary pages and map components read these two names.
+    protected $appends = ['avg_duration_minutes', 'thumbnail'];
+
+    public function getAvgDurationMinutesAttribute()
+    {
+        return $this->attributes['avg_visit_duration_minutes'] ?? null;
+    }
+
+    public function getThumbnailAttribute()
+    {
+        return $this->attributes['image_url'] ?? null;
+    }
+
     public function zone()
     {
         return $this->belongsTo(Zone::class);

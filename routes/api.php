@@ -58,18 +58,10 @@ Route::middleware(['auth:sanctum'])->group(function () {
 // ADMIN API (Protected)
 // ========================================
 
+// Destinations, categories, zones and users are managed through the admin
+// web pages (routes/web.php, /admin/*), whose controllers return Inertia
+// pages rather than JSON, so only the stats endpoint is exposed here.
 Route::prefix('admin')->middleware(['auth:sanctum', 'admin'])->group(function () {
     // Dashboard stats
     Route::get('/stats', [DashboardController::class, 'stats']);
-
-    // Manage Destinations
-    Route::apiResource('destinations', AdminDestinationController::class);
-
-    // Manage Users
-    Route::get('/users', [AdminUserController::class, 'index']);
-    Route::patch('/users/{id}/role', [AdminUserController::class, 'updateRole']);
-
-    // Manage Categories/Zones
-    Route::apiResource('categories', AdminCategoryController::class);
-    Route::apiResource('zones', AdminZoneController::class);
 });

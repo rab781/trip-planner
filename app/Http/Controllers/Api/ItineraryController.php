@@ -18,7 +18,7 @@ class ItineraryController extends Controller
     {
         $itineraries = Itinerary::where('user_id', $request->user()->id)
             // ⚡ Bolt: Eager load itineraryLodgings to prevent N+1 queries caused by getEstimatedBudgetAttribute during JSON serialization
-            ->with(['city', 'itineraryItems.destination', 'itineraryLodgings'])
+            ->with(['city', 'itineraryItems.destination', 'itineraryItems.itineraryItemDetails', 'itineraryLodgings'])
             ->orderBy('created_at', 'desc')
             ->get();
 

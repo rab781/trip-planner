@@ -9,7 +9,7 @@ class Zone extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['name', 'city_id', 'color_code'];
+    protected $fillable = ['name', 'city_id'];
 
     public function city()
     {

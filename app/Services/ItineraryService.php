@@ -261,7 +261,7 @@ class ItineraryService
         // Ticket costs (from item details)
         $ticketCost = $itinerary->itineraryItems
             ->flatMap(fn($item) => $item->itineraryItemDetails)
-            ->sum('price') ?? 0;
+            ->sum('sub_total') ?? 0;
 
         // Lodging costs
         $lodgingCost = $itinerary->itineraryLodgings->sum('total_cost') ?? 0;
