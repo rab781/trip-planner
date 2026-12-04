@@ -6,6 +6,7 @@ import DraggableList from '@/Components/Itinerary/DraggableList';
 import DayTabs from '@/Components/Itinerary/DayTabs';
 import BudgetSummary from '@/Components/Itinerary/BudgetSummary';
 import TicketSelector from '@/Components/Itinerary/TicketSelector';
+import LodgingPanel from '@/Components/Itinerary/LodgingPanel';
 import { mandatoryTicketIds } from '@/Components/Itinerary/ticketSelection';
 import {
     ArrowLeftIcon,
@@ -351,6 +352,13 @@ export default function Edit({
                             </div>
                         </div>
                     </div>
+
+                    {/* Lodgings */}
+                    <LodgingPanel
+                        itineraryId={itinerary.id}
+                        lodgings={itinerary.itinerary_lodgings ?? []}
+                        onBudgetChange={setCurrentBudget}
+                    />
 
                     {/* Day Tabs */}
                     <DayTabs
