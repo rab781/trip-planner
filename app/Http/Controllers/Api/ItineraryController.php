@@ -29,18 +29,6 @@ class ItineraryController extends Controller
                 'status' => 200,
             ]
         );
-
-        if ($itineraries->isEmpty()) {
-            return response()->json(
-                [
-                    'data' => null,
-                    'message' => 'No itineraries found',
-                    'status' => 404,
-                ],
-                404
-            );
-        }
-
     }
 
     // Post /api/itineraries

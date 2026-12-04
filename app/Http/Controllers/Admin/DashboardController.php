@@ -54,16 +54,5 @@ class DashboardController extends Controller
             'message' => 'Admin stats retrieved successfully',
             'status' => 200,
         ]);
-
-        if (!$stats) {
-            return response()->json(
-                [
-                    'data' => null,
-                    'message' => 'No stats found',
-                    'status' => 404,
-                ],
-                404
-            );
-        }
     }
 }
