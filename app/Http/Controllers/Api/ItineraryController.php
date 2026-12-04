@@ -117,7 +117,7 @@ class ItineraryController extends Controller
                                 );
                                 // Estimate transport cost: ~Rp 3000/km for motor, ~Rp 5000/km for car
                                 $costPerKm = $validated['transportation_preference'] === 'MOTOR' ? 3000 : 5000;
-                                $estTransportCost = $distFromPrev * $costPerKm;
+                                $estTransportCost = $distFromPrev === null ? null : $distFromPrev * $costPerKm;
                             }
 
                             $itemsToInsert[] = [
@@ -163,7 +163,7 @@ class ItineraryController extends Controller
                             );
                             // Estimate transport cost: ~Rp 3000/km for motor, ~Rp 5000/km for car
                             $costPerKm = $validated['transportation_preference'] === 'MOTOR' ? 3000 : 5000;
-                            $estTransportCost = $distFromPrev * $costPerKm;
+                            $estTransportCost = $distFromPrev === null ? null : $distFromPrev * $costPerKm;
                         }
 
                         $itemsToInsert[] = [
@@ -386,7 +386,7 @@ class ItineraryController extends Controller
                             );
                             // Estimate transport cost: ~Rp 3000/km for motor, ~Rp 5000/km for car
                             $costPerKm = $itinerary->transportation_preference === 'MOTOR' ? 3000 : 5000;
-                            $estTransportCost = $distFromPrev * $costPerKm;
+                            $estTransportCost = $distFromPrev === null ? null : $distFromPrev * $costPerKm;
                         }
 
                         $itemsToInsert[] = [

@@ -63,7 +63,9 @@ class ItineraryService
 
         // Find nearest neighbor for each step
         while ($remaining->isNotEmpty()) {
-            $nearest = null;
+            // Fall back to the first remaining item when no distance can be measured
+            // (destinations without coordinates keep their original order).
+            $nearest = $remaining->keys()->first();
             $minDistance = PHP_FLOAT_MAX;
 
             foreach ($remaining as $index => $destination) {
@@ -74,7 +76,7 @@ class ItineraryService
                     $destination->longitude
                 );
 
-                if ($distance < $minDistance) {
+                if ($distance !== null && $distance < $minDistance) {
                     $minDistance = $distance;
                     $nearest = $index;
                 }
@@ -126,13 +128,16 @@ class ItineraryService
                     $destination->longitude
                 );
 
-                $transportCalc = $this->transportService->calculateTransportCost(
-                    $distanceFromPrev,
-                    $itinerary->total_pax_count
-                );
+                // No distance (missing coordinates) means no transport cost to estimate
+                if ($distanceFromPrev !== null) {
+                    $transportCalc = $this->transportService->calculateTransportCost(
+                        $distanceFromPrev,
+                        $itinerary->total_pax_count
+                    );
 
-                $transportCost = $transportCalc['cost'];
-                $transportMode = $transportCalc['vehicle_type'];
+                    $transportCost = $transportCalc['cost'];
+                    $transportMode = $transportCalc['vehicle_type'];
+                }
             }
 
             // ⚡ Bolt: Bulk insert instead of N+1 create queries
@@ -204,13 +209,16 @@ class ItineraryService
                     $item->destination->longitude
                 );
 
-                $transportCalc = $this->transportService->calculateTransportCost(
-                    $distanceFromPrev,
-                    $itinerary->total_pax_count
-                );
+                // No distance (missing coordinates) means no transport cost to estimate
+                if ($distanceFromPrev !== null) {
+                    $transportCalc = $this->transportService->calculateTransportCost(
+                        $distanceFromPrev,
+                        $itinerary->total_pax_count
+                    );
 
-                $transportCost = $transportCalc['cost'];
-                $transportMode = $transportCalc['vehicle_type'];
+                    $transportCost = $transportCalc['cost'];
+                    $transportMode = $transportCalc['vehicle_type'];
+                }
             }
 
             // Add to upsert array instead of executing update query

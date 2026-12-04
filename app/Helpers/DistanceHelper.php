@@ -7,18 +7,24 @@ class DistanceHelper
     /**
      * Calculate distance between two coordinates using Haversine Formula
      *
-     * @param float $lat1 Latitude of first point
-     * @param float $lon1 Longitude of first point
-     * @param float $lat2 Latitude of second point
-     * @param float $lon2 Longitude of second point
-     * @return float Distance in kilometers
+     * @param float|null $lat1 Latitude of first point
+     * @param float|null $lon1 Longitude of first point
+     * @param float|null $lat2 Latitude of second point
+     * @param float|null $lon2 Longitude of second point
+     * @return float|null Distance in kilometers, or null when a coordinate is missing
      */
     public static function calculateDistance(
-        float $lat1,
-        float $lon1,
-        float $lat2,
-        float $lon2
-    ): float {
+        ?float $lat1,
+        ?float $lon1,
+        ?float $lat2,
+        ?float $lon2
+    ): ?float {
+        // Destinations without coordinates have no distance. Return null so the
+        // caller can skip them instead of getting a fake 0 or an error.
+        if ($lat1 === null || $lon1 === null || $lat2 === null || $lon2 === null) {
+            return null;
+        }
+
         // Earth radius in kilometers
         $earthRadius = 6371;
 

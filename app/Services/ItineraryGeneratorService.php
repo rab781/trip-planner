@@ -549,7 +549,8 @@ class ItineraryGeneratorService
         $sorted->push($current);
 
         while ($remaining->isNotEmpty()) {
-            $nearest = null;
+            // Fall back to the first remaining item when no distance can be measured
+            $nearest = $remaining->keys()->first();
             $minDistance = PHP_FLOAT_MAX;
 
             foreach ($remaining as $index => $destination) {
@@ -560,7 +561,7 @@ class ItineraryGeneratorService
                     $destination->longitude
                 );
 
-                if ($distance < $minDistance) {
+                if ($distance !== null && $distance < $minDistance) {
                     $minDistance = $distance;
                     $nearest = $index;
                 }
