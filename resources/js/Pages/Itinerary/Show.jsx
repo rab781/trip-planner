@@ -1,5 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import MapDisplay from '@/Components/Map/MapDisplay';
 import DraggableList from '@/Components/Itinerary/DraggableList';
@@ -26,6 +26,8 @@ export default function Show({ itinerary, itemsByDay = {}, budget = {} }) {
     const [isSaving, setIsSaving] = useState(false);
     const [mobileView, setMobileView] = useState('list'); // 'map' | 'list'
     const [actionError, setActionError] = useState(null);
+    // Items with a delete request in flight; a second click must not send another DELETE
+    const removingIds = useRef(new Set());
 
     // Get all unique days
     const days = Object.keys(items).map(Number).sort((a, b) => a - b);
@@ -115,7 +117,9 @@ export default function Show({ itinerary, itemsByDay = {}, budget = {} }) {
     // Handle remove item
     const handleRemoveItem = useCallback(async (itemToRemove) => {
         if (!confirm('Hapus destinasi ini dari itinerary?')) return;
+        if (removingIds.current.has(itemToRemove.id)) return;
 
+        removingIds.current.add(itemToRemove.id);
         const previousDayItems = items[activeDay] || [];
         setActionError(null);
 
@@ -163,6 +167,8 @@ export default function Show({ itinerary, itemsByDay = {}, budget = {} }) {
                 [activeDay]: previousDayItems,
             }));
             setActionError('Destinasi gagal dihapus. Perubahan dibatalkan, coba lagi.');
+        } finally {
+            removingIds.current.delete(itemToRemove.id);
         }
     }, [activeDay, items]);
 
