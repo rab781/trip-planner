@@ -271,7 +271,7 @@ export default function MapWithSidebar({
                                                 <div className="flex items-center gap-3 mt-1 text-xs text-gray-500">
                                                     {destination.min_price > 0 && (
                                                         <span className="font-medium text-button">
-                                                            Rp {destination.min_price.toLocaleString('id-ID')}
+                                                            Rp {Number(destination.min_price || 0).toLocaleString('id-ID')}
                                                         </span>
                                                     )}
                                                     {destination.avg_duration_minutes && (

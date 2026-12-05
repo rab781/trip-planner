@@ -499,12 +499,15 @@ class DatabaseSeeder extends Seeder
 
         // Tangkuban Perahu
         TicketVariant::create(['destination_id' => $tangkubanPerahu->id, 'name' => 'Weekday - Lokal', 'price' => 30000, 'is_mandatory' => true]);
-        TicketVariant::create(['destination_id' => $tangkubanPerahu->id, 'name' => 'Weekend - Lokal', 'price' => 50000, 'is_mandatory' => true]);
-        TicketVariant::create(['destination_id' => $tangkubanPerahu->id, 'name' => 'Wisatawan Asing', 'price' => 200000, 'is_mandatory' => true]);
+        // Weekend and foreign-tourist prices are alternatives to the weekday price,
+        // so only one variant per destination may be mandatory (otherwise the
+        // default selection charges for both).
+        TicketVariant::create(['destination_id' => $tangkubanPerahu->id, 'name' => 'Weekend - Lokal', 'price' => 50000, 'is_mandatory' => false]);
+        TicketVariant::create(['destination_id' => $tangkubanPerahu->id, 'name' => 'Wisatawan Asing', 'price' => 200000, 'is_mandatory' => false]);
 
         // Kawah Putih
         TicketVariant::create(['destination_id' => $kawahPutih->id, 'name' => 'Weekday - Lokal', 'price' => 25000, 'is_mandatory' => true]);
-        TicketVariant::create(['destination_id' => $kawahPutih->id, 'name' => 'Weekend - Lokal', 'price' => 40000, 'is_mandatory' => true]);
+        TicketVariant::create(['destination_id' => $kawahPutih->id, 'name' => 'Weekend - Lokal', 'price' => 40000, 'is_mandatory' => false]);
         TicketVariant::create(['destination_id' => $kawahPutih->id, 'name' => 'Parkir Motor', 'price' => 5000, 'is_mandatory' => false]);
         TicketVariant::create(['destination_id' => $kawahPutih->id, 'name' => 'Parkir Mobil', 'price' => 10000, 'is_mandatory' => false]);
 
@@ -514,16 +517,16 @@ class DatabaseSeeder extends Seeder
 
         // Trans Studio
         TicketVariant::create(['destination_id' => $transstudio->id, 'name' => 'Weekday - Dewasa', 'price' => 200000, 'is_mandatory' => true]);
-        TicketVariant::create(['destination_id' => $transstudio->id, 'name' => 'Weekday - Anak', 'price' => 150000, 'is_mandatory' => true]);
-        TicketVariant::create(['destination_id' => $transstudio->id, 'name' => 'Weekend - Dewasa', 'price' => 300000, 'is_mandatory' => true]);
-        TicketVariant::create(['destination_id' => $transstudio->id, 'name' => 'Weekend - Anak', 'price' => 250000, 'is_mandatory' => true]);
+        TicketVariant::create(['destination_id' => $transstudio->id, 'name' => 'Weekday - Anak', 'price' => 150000, 'is_mandatory' => false]);
+        TicketVariant::create(['destination_id' => $transstudio->id, 'name' => 'Weekend - Dewasa', 'price' => 300000, 'is_mandatory' => false]);
+        TicketVariant::create(['destination_id' => $transstudio->id, 'name' => 'Weekend - Anak', 'price' => 250000, 'is_mandatory' => false]);
 
         // Floating Market
         TicketVariant::create(['destination_id' => $floatingMarket->id, 'name' => 'Tiket Masuk', 'price' => 20000, 'is_mandatory' => true]);
 
         // Dago Dream Park
         TicketVariant::create(['destination_id' => $dagoDreamPark->id, 'name' => 'Weekday', 'price' => 20000, 'is_mandatory' => true]);
-        TicketVariant::create(['destination_id' => $dagoDreamPark->id, 'name' => 'Weekend', 'price' => 25000, 'is_mandatory' => true]);
+        TicketVariant::create(['destination_id' => $dagoDreamPark->id, 'name' => 'Weekend', 'price' => 25000, 'is_mandatory' => false]);
 
         // Saung Angklung
         TicketVariant::create(['destination_id' => $saungAngklung->id, 'name' => 'Paket Show', 'price' => 100000, 'is_mandatory' => true]);
@@ -536,7 +539,7 @@ class DatabaseSeeder extends Seeder
 
         // Museum Asia Afrika
         TicketVariant::create(['destination_id' => $asiaAfrika->id, 'name' => 'Tiket Dewasa', 'price' => 10000, 'is_mandatory' => true]);
-        TicketVariant::create(['destination_id' => $asiaAfrika->id, 'name' => 'Tiket Anak', 'price' => 5000, 'is_mandatory' => true]);
+        TicketVariant::create(['destination_id' => $asiaAfrika->id, 'name' => 'Tiket Anak', 'price' => 5000, 'is_mandatory' => false]);
 
         // Observatorium Bosscha
         TicketVariant::create(['destination_id' => $observatorium->id, 'name' => 'Tiket Tur', 'price' => 20000, 'is_mandatory' => true]);

@@ -85,7 +85,7 @@ function SortableDestinationCard({ destination, index, onViewDetail, onReplace, 
                         {/* Price */}
                         <div className="text-right flex-shrink-0">
                             <p className="text-sm font-bold text-teal-600 dark:text-teal-400">
-                                Rp {(destination.min_ticket_price || 0).toLocaleString('id-ID')}
+                                Rp {Number(destination.min_ticket_price || 0).toLocaleString('id-ID')}
                             </p>
                             {destination.avg_duration && (
                                 <p className="text-[10px] text-gray-500 flex items-center justify-end gap-1 mt-0.5 bg-gray-50 dark:bg-gray-800 px-1.5 py-0.5 rounded-md inline-block">
@@ -186,7 +186,7 @@ function DaySection({
     };
 
     const totalDuration = day.destinations.reduce((sum, d) => sum + (d.avg_duration || 60), 0);
-    const totalTickets = day.destinations.reduce((sum, d) => sum + (d.min_ticket_price || 0), 0);
+    const totalTickets = day.destinations.reduce((sum, d) => sum + Number(d.min_ticket_price || 0), 0);
 
     return (
         <div className="glass-card rounded-2xl overflow-hidden border border-white/20 shadow-sm hover:shadow-md transition-all">
@@ -211,7 +211,7 @@ function DaySection({
 
                 <div className="flex items-center gap-4">
                     <span className="text-sm font-bold text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-900/20 px-3 py-1 rounded-lg">
-                        Rp {totalTickets.toLocaleString('id-ID')}
+                        Rp {Number(totalTickets).toLocaleString('id-ID')}
                     </span>
                     <div className={`p-2 rounded-full transition-all duration-300 ${isExpanded ? 'bg-gray-100 dark:bg-gray-700 rotate-180' : 'bg-transparent'}`}>
                         <ChevronDownIcon className="w-5 h-5 text-gray-500" aria-hidden="true" />

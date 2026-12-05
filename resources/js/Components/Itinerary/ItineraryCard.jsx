@@ -115,7 +115,7 @@ export default function ItineraryCard({
                                             <div>
                                                 <p className="text-xs font-medium text-gray-500 dark:text-gray-400">Tiket Masuk</p>
                                                 <p className="text-sm font-bold text-gray-900 dark:text-white">
-                                                    Rp {mandatoryTicket.price.toLocaleString('id-ID')}
+                                                    Rp {Number(mandatoryTicket.price || 0).toLocaleString('id-ID')}
                                                 </p>
                                             </div>
                                         </div>
@@ -147,7 +147,7 @@ export default function ItineraryCard({
                                             >
                                                 <span className="text-xs text-gray-600 dark:text-gray-300 group-hover/ticket:text-gray-900 dark:group-hover/ticket:text-white transition-colors">{ticket.name}</span>
                                                 <span className="text-xs font-bold text-teal-600 dark:text-teal-400">
-                                                    Rp {ticket.price.toLocaleString('id-ID')}
+                                                    Rp {Number(ticket.price || 0).toLocaleString('id-ID')}
                                                 </span>
                                             </div>
                                         ))}
