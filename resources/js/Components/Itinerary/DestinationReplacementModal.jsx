@@ -283,7 +283,7 @@ export default function DestinationReplacementModal({
                                                                     <div className="flex justify-between items-start">
                                                                         <h4 className="font-bold text-gray-900 dark:text-white truncate group-hover:text-teal-600 transition-colors">{dest.name}</h4>
                                                                         <span className="text-sm font-bold text-teal-600 dark:text-teal-400">
-                                                                            Rp {(dest.ticketVariants?.[0]?.price || 0).toLocaleString('id-ID')}
+                                                                            Rp {Number(dest.ticketVariants?.[0]?.price || 0).toLocaleString('id-ID')}
                                                                         </span>
                                                                     </div>
 
@@ -395,7 +395,7 @@ export default function DestinationReplacementModal({
                                                                             <p className="text-xs text-gray-500 mt-1 line-clamp-1">{dest.description}</p>
 
                                                                             <div className="flex items-center gap-2 text-xs text-gray-400 mt-2">
-                                                                                <span className="font-medium text-purple-600 dark:text-purple-400">Rp {(dest.min_ticket_price || 0).toLocaleString('id-ID')}</span>
+                                                                                <span className="font-medium text-purple-600 dark:text-purple-400">Rp {Number(dest.min_ticket_price || 0).toLocaleString('id-ID')}</span>
                                                                                 <span>•</span>
                                                                                 <span>{dest.rating} ★</span>
                                                                             </div>

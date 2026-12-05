@@ -197,7 +197,7 @@ export default function MapDisplay({
                                         {destination.min_price > 0 && (
                                             <div className="flex items-center gap-1.5 text-emerald-600 font-semibold">
                                                 <span>💰</span>
-                                                <span>Rp {destination.min_price.toLocaleString('id-ID')}</span>
+                                                <span>Rp {Number(destination.min_price || 0).toLocaleString('id-ID')}</span>
                                             </div>
                                         )}
                                         {destination.avg_duration_minutes && (

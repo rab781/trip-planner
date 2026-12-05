@@ -194,7 +194,7 @@ export default function DestinationDetailPanel({ destination, onClose, isSoloMod
                                         {[
                                             {
                                                 label: 'Tiket Masuk',
-                                                value: `Rp ${(destination.min_ticket_price || 0).toLocaleString('id-ID')}`,
+                                                value: `Rp ${Number(destination.min_ticket_price || 0).toLocaleString('id-ID')}`,
                                                 icon: TicketIcon,
                                                 color: 'text-blue-500',
                                                 bg: 'bg-blue-50 dark:bg-blue-900/20'
@@ -215,7 +215,7 @@ export default function DestinationDetailPanel({ destination, onClose, isSoloMod
                                             },
                                             {
                                                 label: 'Parkir',
-                                                value: `Rp ${(destination.parking_fee || 0).toLocaleString('id-ID')}`,
+                                                value: `Rp ${Number(destination.parking_fee || 0).toLocaleString('id-ID')}`,
                                                 icon: UsersIcon, // Using UsersIcon as generic parking/facility icon
                                                 color: 'text-gray-500',
                                                 bg: 'bg-gray-100 dark:bg-gray-800'
