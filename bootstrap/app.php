@@ -13,6 +13,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Only trust forwarded headers (X-Forwarded-For, etc.) from loopback, i.e. a
+        // reverse proxy running on this host. Any other peer's headers are ignored,
+        // so clients cannot spoof their IP to bypass ChatbotRateLimit.
+        $middleware->trustProxies(at: ['127.0.0.1', '::1']);
+
         $middleware->web(append: [
             \App\Http\Middleware\SecurityHeaders::class,
             \App\Http\Middleware\HandleInertiaRequests::class,

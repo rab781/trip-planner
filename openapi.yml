@@ -278,10 +278,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Itinerary'
-        '400':
-          $ref: '#/components/responses/ValidationError'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/ValidationError'
   /itineraries/{id}:
     get:
       summary: Get an itinerary
@@ -393,7 +393,7 @@ paths:
   /itineraries/{id}/sync-items:
     put:
       summary: Sync items for an itinerary
-      description: Synchronize the items within a specific itinerary, adding or removing destinations as needed.
+      description: Replace the items of an itinerary with the given list. Each item may carry the ticket variants chosen for its destination; a variant that does not belong to that destination returns 422.
       tags: [Itineraries]
       security:
         - bearerAuth: []
@@ -404,14 +404,7 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              properties:
-                item_ids:
-                  type: array
-                  items:
-                    type: integer
-              required:
-                - item_ids
+              $ref: '#/components/schemas/SyncItemsRequest'
       responses:
         '200':
           description: Items synced
@@ -419,6 +412,147 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Itinerary'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /itineraries/{id}/lodgings:
+    parameters:
+      - $ref: '#/components/parameters/IdParam'
+    get:
+      summary: List lodgings of an itinerary
+      description: Lodgings (penginapan) of the itinerary, ordered by check-in date. Only the owner can read them; other users receive 404.
+      tags: [Lodgings]
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Lodgings retrieved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Lodging'
+                  message:
+                    type: string
+                    example: "Lodgings retrieved successfully"
+                  status:
+                    type: integer
+                    example: 200
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      summary: Add a lodging to an itinerary
+      description: "Create a lodging. total_cost is computed as cost_per_night multiplied by the number of nights (check_out_date minus check_in_date). check_out_date must be after check_in_date."
+      tags: [Lodgings]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LodgingRequest'
+      responses:
+        '201':
+          description: Lodging created; the response includes the recalculated budget
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LodgingResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /itineraries/{id}/lodgings/{lodgingId}:
+    parameters:
+      - $ref: '#/components/parameters/IdParam'
+      - name: lodgingId
+        in: path
+        required: true
+        schema:
+          type: integer
+    put:
+      summary: Update a lodging
+      description: Update a lodging. All fields are optional; the check-in/check-out order and total_cost are recalculated from the stored values.
+      tags: [Lodgings]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LodgingUpdateRequest'
+      responses:
+        '200':
+          description: Lodging updated; the response includes the recalculated budget
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LodgingResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    delete:
+      summary: Delete a lodging
+      description: Delete a lodging from the itinerary and return the recalculated budget.
+      tags: [Lodgings]
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Lodging deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LodgingResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /itinerary-items/{id}:
+    delete:
+      summary: Delete an itinerary item
+      description: Remove one destination from an itinerary, including its ticket details. The remaining items on the same day are renumbered and their distances and transport costs recalculated. Only the itinerary owner can delete items; other users receive 404.
+      tags: [Itineraries]
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          description: Itinerary item deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Itinerary item deleted successfully"
+                  data:
+                    type: object
+                    properties:
+                      items:
+                        type: array
+                        items:
+                          type: object
+                      budget:
+                        type: object
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -538,432 +672,6 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
-  /admin/destinations:
-    get:
-      summary: List destinations
-      description: Retrieve a paginated list of all destinations for admin management.
-      tags: [Admin Destinations]
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: A list of destinations
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Destination'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-    post:
-      summary: Create a destination
-      description: Create a new destination entry.
-      tags: [Admin Destinations]
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CreateDestinationRequest'
-      responses:
-        '201':
-          description: Destination created
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Destination'
-        '400':
-          $ref: '#/components/responses/ValidationError'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-  /admin/destinations/{destination}:
-    get:
-      summary: Get a destination
-      description: Retrieve admin details of a specific destination.
-      tags: [Admin Destinations]
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: destination
-          in: path
-          required: true
-          schema:
-            type: string
-          description: The destination ID
-      responses:
-        '200':
-          description: Destination details
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Destination'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-    put:
-      summary: Update a destination
-      description: Update an existing destination entry.
-      tags: [Admin Destinations]
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: destination
-          in: path
-          required: true
-          schema:
-            type: string
-          description: The destination ID
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/UpdateDestinationRequest'
-      responses:
-        '200':
-          description: Destination updated
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Destination'
-        '400':
-          $ref: '#/components/responses/ValidationError'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-    delete:
-      summary: Delete a destination
-      description: Delete a specific destination entry.
-      tags: [Admin Destinations]
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: destination
-          in: path
-          required: true
-          schema:
-            type: string
-          description: The destination ID
-      responses:
-        '200':
-          description: Destination deleted
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  message:
-                    type: string
-                    example: "Destination deleted successfully."
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-  /admin/users/{id}/role:
-    patch:
-      summary: Toggle user role
-      description: Toggle the role of a specific user and redirect to the admin user listing.
-      tags: [Admin Users]
-      security:
-        - bearerAuth: []
-      parameters:
-        - $ref: '#/components/parameters/IdParam'
-      responses:
-        '302':
-          description: User role toggled and client redirected
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-  /admin/categories:
-    get:
-      summary: List categories
-      description: Retrieve a paginated list of all categories for admin management.
-      tags: [Admin Categories]
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: A list of categories
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Category'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-    post:
-      summary: Create a category
-      description: Create a new category entry.
-      tags: [Admin Categories]
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CreateCategoryRequest'
-      responses:
-        '201':
-          description: Category created
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Category'
-        '400':
-          $ref: '#/components/responses/ValidationError'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-  /admin/categories/{category}:
-    get:
-      summary: Get a category
-      description: Retrieve admin details of a specific category.
-      tags: [Admin Categories]
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: category
-          in: path
-          required: true
-          schema:
-            type: string
-          description: The category ID
-      responses:
-        '200':
-          description: Category details
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Category'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-    put:
-      summary: Update a category
-      description: Update an existing category entry.
-      tags: [Admin Categories]
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: category
-          in: path
-          required: true
-          schema:
-            type: string
-          description: The category ID
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/UpdateCategoryRequest'
-      responses:
-        '200':
-          description: Category updated
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Category'
-        '400':
-          $ref: '#/components/responses/ValidationError'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-    delete:
-      summary: Delete a category
-      description: Delete a specific category entry.
-      tags: [Admin Categories]
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: category
-          in: path
-          required: true
-          schema:
-            type: string
-          description: The category ID
-      responses:
-        '200':
-          description: Category deleted
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  message:
-                    type: string
-                    example: "Category deleted successfully."
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-  /admin/zones:
-    get:
-      summary: List zones
-      description: Retrieve a paginated list of all zones for admin management.
-      tags: [Admin Zones]
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: A list of zones
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Zone'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-    post:
-      summary: Create a zone
-      description: Create a new zone entry.
-      tags: [Admin Zones]
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CreateZoneRequest'
-      responses:
-        '201':
-          description: Zone created
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Zone'
-        '400':
-          $ref: '#/components/responses/ValidationError'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-  /admin/zones/{zone}:
-    get:
-      summary: Get a zone
-      description: Retrieve admin details of a specific zone.
-      tags: [Admin Zones]
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: zone
-          in: path
-          required: true
-          schema:
-            type: string
-          description: The zone ID
-      responses:
-        '200':
-          description: Zone details
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Zone'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-    put:
-      summary: Update a zone
-      description: Update an existing zone entry.
-      tags: [Admin Zones]
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: zone
-          in: path
-          required: true
-          schema:
-            type: string
-          description: The zone ID
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/UpdateZoneRequest'
-      responses:
-        '200':
-          description: Zone updated
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Zone'
-        '400':
-          $ref: '#/components/responses/ValidationError'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-    delete:
-      summary: Delete a zone
-      description: Delete a specific zone entry.
-      tags: [Admin Zones]
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: zone
-          in: path
-          required: true
-          schema:
-            type: string
-          description: The zone ID
-      responses:
-        '200':
-          description: Zone deleted
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  message:
-                    type: string
-                    example: "Zone deleted successfully."
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
 components:
   securitySchemes:
     bearerAuth:
@@ -1105,12 +813,16 @@ components:
     CreateItineraryRequest:
       type: object
       properties:
-        name:
-          type: string
-          example: "Bali Trip 2025"
         city_id:
           type: integer
           example: 1
+        title:
+          type: string
+          maxLength: 255
+          example: "Bali Trip 2025"
+        description:
+          type: string
+          nullable: true
         start_date:
           type: string
           format: date
@@ -1118,11 +830,167 @@ components:
         end_date:
           type: string
           format: date
+          description: Must be on or after start_date (422 otherwise).
           example: "2025-06-03"
         total_pax_count:
           type: integer
+          minimum: 1
+          description: Must be at least 1 (422 otherwise).
           example: 2
-      required: [name, city_id, start_date, end_date, total_pax_count]
+        transportation_preference:
+          type: string
+          enum: [MOTOR, CAR]
+        destination_ids:
+          type: array
+          nullable: true
+          items:
+            type: integer
+        days:
+          type: array
+          nullable: true
+          description: Optional day-by-day plan. Each destination may carry the ticket variants chosen for it.
+          items:
+            $ref: '#/components/schemas/ItineraryDayInput'
+      required: [city_id, title, start_date, end_date, total_pax_count, transportation_preference]
+    ItineraryDayInput:
+      type: object
+      properties:
+        day:
+          type: integer
+          minimum: 1
+          example: 1
+        destinations:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+                description: Destination id.
+              ticket_variant_ids:
+                type: array
+                nullable: true
+                description: Ticket variants chosen for this destination. Each must belong to that destination (422 otherwise). Saved with sub_total = price x quantity.
+                items:
+                  type: integer
+            required: [id]
+      required: [day, destinations]
+    SyncItemsRequest:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              destination_id:
+                type: integer
+              day_number:
+                type: integer
+                minimum: 1
+              sequence_order:
+                type: integer
+                minimum: 1
+              ticket_variant_ids:
+                type: array
+                nullable: true
+                description: Ticket variants chosen for this destination. Each must belong to destination_id (422 otherwise).
+                items:
+                  type: integer
+            required: [destination_id, day_number, sequence_order]
+      required: [items]
+    Lodging:
+      type: object
+      properties:
+        id:
+          type: integer
+        itinerary_id:
+          type: integer
+        name:
+          type: string
+          example: "Hotel Bali Sunset"
+        latitude:
+          type: number
+          nullable: true
+        longitude:
+          type: number
+          nullable: true
+        check_in_date:
+          type: string
+          format: date
+        check_out_date:
+          type: string
+          format: date
+        cost_per_night:
+          type: number
+          example: 500000
+        total_cost:
+          type: number
+          description: cost_per_night x nights.
+          example: 1500000
+    LodgingRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 255
+        latitude:
+          type: number
+          nullable: true
+          minimum: -90
+          maximum: 90
+        longitude:
+          type: number
+          nullable: true
+          minimum: -180
+          maximum: 180
+        check_in_date:
+          type: string
+          format: date
+        check_out_date:
+          type: string
+          format: date
+          description: Must be after check_in_date.
+        cost_per_night:
+          type: number
+          minimum: 0
+      required: [name, check_in_date, check_out_date, cost_per_night]
+    LodgingUpdateRequest:
+      type: object
+      description: Same fields as LodgingRequest, all optional.
+      properties:
+        name:
+          type: string
+          maxLength: 255
+        latitude:
+          type: number
+          nullable: true
+        longitude:
+          type: number
+          nullable: true
+        check_in_date:
+          type: string
+          format: date
+        check_out_date:
+          type: string
+          format: date
+        cost_per_night:
+          type: number
+          minimum: 0
+    LodgingResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/Lodging'
+        budget:
+          type: object
+          description: Budget breakdown recalculated after the change (calculateBudgetBreakdown).
+        message:
+          type: string
+          example: "Lodging created successfully"
+        status:
+          type: integer
+          example: 201
     UpdateItineraryRequest:
       type: object
       properties:

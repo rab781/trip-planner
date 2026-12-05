@@ -49,30 +49,7 @@ class ItineraryController extends Controller
      */
     public function create(Request $request)
     {
-        // ⚡ Bolt: Cache static reference data to prevent heavy DB queries and JSON serialization overhead on page load
-        [$cities, $zones, $categories, $destinations] = Cache::remember('itinerary_reference_data', 900, function () {
-            $cities = City::all();
-            $zones = Zone::with('city')->get();
-            $categories = Category::all();
-            $destinations = Destination::with(['zone', 'category', 'ticketVariants'])
-                ->get()
-                ->map(function ($destination) {
-                    return [
-                        'id' => $destination->id,
-                        'name' => $destination->name,
-                        'description' => $destination->description,
-                        'latitude' => $destination->latitude,
-                        'longitude' => $destination->longitude,
-                        'avg_duration_minutes' => $destination->avg_duration_minutes,
-                        'thumbnail' => $destination->thumbnail,
-                        'zone' => $destination->zone,
-                        'category' => $destination->category,
-                        'ticket_variants' => $destination->ticketVariants,
-                        'min_price' => $destination->ticketVariants->min('price') ?? 0,
-                    ];
-                });
-            return [$cities, $zones, $categories, $destinations];
-        });
+        [$cities, $zones, $categories, $destinations] = $this->referenceData();
 
         return Inertia::render('Itinerary/Create', [
             'cities' => $cities,
@@ -131,30 +108,7 @@ class ItineraryController extends Controller
             ])
             ->findOrFail($id);
 
-        // ⚡ Bolt: Cache static reference data to prevent heavy DB queries and JSON serialization overhead on page load
-        [$cities, $zones, $categories, $destinations] = Cache::remember('itinerary_reference_data', 900, function () {
-            $cities = City::all();
-            $zones = Zone::with('city')->get();
-            $categories = Category::all();
-            $destinations = Destination::with(['zone', 'category', 'ticketVariants'])
-                ->get()
-                ->map(function ($destination) {
-                    return [
-                        'id' => $destination->id,
-                        'name' => $destination->name,
-                        'description' => $destination->description,
-                        'latitude' => $destination->latitude,
-                        'longitude' => $destination->longitude,
-                        'avg_duration_minutes' => $destination->avg_duration_minutes,
-                        'thumbnail' => $destination->thumbnail,
-                        'zone' => $destination->zone,
-                        'category' => $destination->category,
-                        'ticket_variants' => $destination->ticketVariants,
-                        'min_price' => $destination->ticketVariants->min('price') ?? 0,
-                    ];
-                });
-            return [$cities, $zones, $categories, $destinations];
-        });
+        [$cities, $zones, $categories, $destinations] = $this->referenceData();
 
         // Group items by day
         $itemsByDay = $itinerary->itineraryItems
@@ -175,5 +129,43 @@ class ItineraryController extends Controller
             'categories' => $categories,
             'destinations' => $destinations,
         ]);
+    }
+
+    /**
+     * Cache key for the cities/zones/categories/destinations shown on the
+     * create and edit pages. Cleared whenever that data changes
+     * (see AppServiceProvider::boot).
+     */
+    public const REFERENCE_CACHE_KEY = 'itinerary_reference_data_v2';
+
+    /**
+     * ⚡ Bolt: Cache static reference data to prevent heavy DB queries and JSON serialization overhead on page load
+     */
+    protected function referenceData(): array
+    {
+        return Cache::remember(self::REFERENCE_CACHE_KEY, 900, function () {
+            $cities = City::all();
+            $zones = Zone::with('city')->get();
+            $categories = Category::all();
+            $destinations = Destination::with(['zone', 'category', 'ticketVariants'])
+                ->get()
+                ->map(function ($destination) {
+                    return [
+                        'id' => $destination->id,
+                        'name' => $destination->name,
+                        'description' => $destination->description,
+                        'latitude' => $destination->latitude,
+                        'longitude' => $destination->longitude,
+                        'avg_duration_minutes' => $destination->avg_duration_minutes,
+                        'thumbnail' => $destination->thumbnail,
+                        'image_url' => $destination->image_url,
+                        'zone' => $destination->zone,
+                        'category' => $destination->category,
+                        'ticket_variants' => $destination->ticketVariants,
+                        'min_price' => $destination->ticketVariants->min('price') ?? 0,
+                    ];
+                });
+            return [$cities, $zones, $categories, $destinations];
+        });
     }
 }

@@ -6,6 +6,8 @@ use App\Helpers\DistanceHelper;
 use App\Models\Destination;
 use App\Models\Itinerary;
 use App\Models\ItineraryItem;
+use App\Models\ItineraryItemDetail;
+use App\Models\TicketVariant;
 use Illuminate\Support\Collection;
 
 class ItineraryService
@@ -63,7 +65,9 @@ class ItineraryService
 
         // Find nearest neighbor for each step
         while ($remaining->isNotEmpty()) {
-            $nearest = null;
+            // Fall back to the first remaining item when no distance can be measured
+            // (destinations without coordinates keep their original order).
+            $nearest = $remaining->keys()->first();
             $minDistance = PHP_FLOAT_MAX;
 
             foreach ($remaining as $index => $destination) {
@@ -74,7 +78,7 @@ class ItineraryService
                     $destination->longitude
                 );
 
-                if ($distance < $minDistance) {
+                if ($distance !== null && $distance < $minDistance) {
                     $minDistance = $distance;
                     $nearest = $index;
                 }
@@ -126,13 +130,16 @@ class ItineraryService
                     $destination->longitude
                 );
 
-                $transportCalc = $this->transportService->calculateTransportCost(
-                    $distanceFromPrev,
-                    $itinerary->total_pax_count
-                );
+                // No distance (missing coordinates) means no transport cost to estimate
+                if ($distanceFromPrev !== null) {
+                    $transportCalc = $this->transportService->calculateTransportCost(
+                        $distanceFromPrev,
+                        $itinerary->total_pax_count
+                    );
 
-                $transportCost = $transportCalc['cost'];
-                $transportMode = $transportCalc['vehicle_type'];
+                    $transportCost = $transportCalc['cost'];
+                    $transportMode = $transportCalc['vehicle_type'];
+                }
             }
 
             // ⚡ Bolt: Bulk insert instead of N+1 create queries
@@ -204,13 +211,16 @@ class ItineraryService
                     $item->destination->longitude
                 );
 
-                $transportCalc = $this->transportService->calculateTransportCost(
-                    $distanceFromPrev,
-                    $itinerary->total_pax_count
-                );
+                // No distance (missing coordinates) means no transport cost to estimate
+                if ($distanceFromPrev !== null) {
+                    $transportCalc = $this->transportService->calculateTransportCost(
+                        $distanceFromPrev,
+                        $itinerary->total_pax_count
+                    );
 
-                $transportCost = $transportCalc['cost'];
-                $transportMode = $transportCalc['vehicle_type'];
+                    $transportCost = $transportCalc['cost'];
+                    $transportMode = $transportCalc['vehicle_type'];
+                }
             }
 
             // Add to upsert array instead of executing update query
@@ -245,6 +255,87 @@ class ItineraryService
     }
 
     /**
+     * True when any ticket variant does not belong to the destination it was
+     * selected for.
+     *
+     * @param array $pairs List of ['destination_id' => int, 'ticket_variant_ids' => int[]]
+     */
+    public function hasForeignTicketVariant(array $pairs): bool
+    {
+        $variantIds = collect($pairs)->pluck('ticket_variant_ids')->flatten()->unique()->filter()->values();
+
+        if ($variantIds->isEmpty()) {
+            return false;
+        }
+
+        $ownerByVariant = TicketVariant::whereIn('id', $variantIds)->pluck('destination_id', 'id');
+
+        foreach ($pairs as $pair) {
+            foreach ($pair['ticket_variant_ids'] ?? [] as $variantId) {
+                if (!isset($ownerByVariant[$variantId]) || (int) $ownerByVariant[$variantId] !== (int) $pair['destination_id']) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Save ticket selections for items that were just inserted.
+     * Each selection is one row in itinerary_item_details with
+     * quantity = total pax and sub_total = price x quantity.
+     *
+     * @param Itinerary $itinerary
+     * @param array $selectionsByItem Keyed by "{day_number}-{sequence_order}" => ticket variant ids
+     */
+    public function storeTicketSelections(Itinerary $itinerary, array $selectionsByItem): void
+    {
+        $selectionsByItem = array_filter($selectionsByItem, fn($ids) => !empty($ids));
+        if (empty($selectionsByItem)) {
+            return;
+        }
+
+        $itemsByKey = ItineraryItem::where('itinerary_id', $itinerary->id)
+            ->get()
+            ->keyBy(fn($item) => $item->day_number . '-' . $item->sequence_order);
+
+        $variants = TicketVariant::whereIn('id', collect($selectionsByItem)->flatten()->unique())
+            ->get()
+            ->keyBy('id');
+
+        $quantity = (int) $itinerary->total_pax_count;
+        $rows = [];
+
+        foreach ($selectionsByItem as $key => $variantIds) {
+            $item = $itemsByKey->get($key);
+            if (!$item) {
+                continue;
+            }
+
+            foreach (array_unique($variantIds) as $variantId) {
+                $variant = $variants->get($variantId);
+                if (!$variant) {
+                    continue;
+                }
+
+                $rows[] = [
+                    'itinerary_item_id' => $item->id,
+                    'ticket_variant_id' => $variant->id,
+                    'quantity' => $quantity,
+                    'sub_total' => $variant->price * $quantity,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ];
+            }
+        }
+
+        if (!empty($rows)) {
+            ItineraryItemDetail::insert($rows);
+        }
+    }
+
+    /**
      * Calculate total estimated budget for an itinerary
      *
      * @param Itinerary $itinerary
@@ -261,7 +352,7 @@ class ItineraryService
         // Ticket costs (from item details)
         $ticketCost = $itinerary->itineraryItems
             ->flatMap(fn($item) => $item->itineraryItemDetails)
-            ->sum('price') ?? 0;
+            ->sum('sub_total') ?? 0;
 
         // Lodging costs
         $lodgingCost = $itinerary->itineraryLodgings->sum('total_cost') ?? 0;

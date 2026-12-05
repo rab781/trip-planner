@@ -2,6 +2,7 @@ import { Head, useForm, router } from '@inertiajs/react';
 import { useState, useMemo } from 'react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import GeneratedItinerary from '@/Components/Itinerary/GeneratedItinerary';
+import { selectedTicketIds } from '@/Components/Itinerary/ticketSelection';
 import CompleteBudgetSummary from '@/Components/Itinerary/CompleteBudgetSummary';
 import LoadingPlannerIllustration from '@/Components/Illustrations/LoadingPlannerIllustration';
 import SuccessIllustration from '@/Components/Illustrations/SuccessIllustration';
@@ -212,7 +213,13 @@ export default function Create({ cities = [], zones = [], categories = [], desti
                     end_date: data.end_date,
                     total_pax_count: data.total_pax_count,
                     transportation_preference: data.transportation_preference,
-                    days: generatedDays, // Send full days array with destinations
+                    days: generatedDays.map(day => ({
+                        ...day,
+                        destinations: day.destinations.map(dest => ({
+                            ...dest,
+                            ticket_variant_ids: selectedTicketIds(dest),
+                        })),
+                    })), // Full days array with destinations and selected ticket variants
                 }),
             });
 

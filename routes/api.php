@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\CityController;
 use App\Http\Controllers\Api\ZoneController;
 use App\Http\Controllers\Api\ItineraryController;
+use App\Http\Controllers\Api\LodgingController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\DestinationController;
 use App\Http\Controllers\Api\TransportRateController;
@@ -45,6 +46,12 @@ Route::middleware(['auth:sanctum'])->group(function () {
 
     Route::put('/itineraries/{id}/reorder', [ItineraryController::class, 'reorder']);
     Route::put('/itineraries/{id}/sync-items', [ItineraryController::class, 'syncItems']);
+    Route::delete('/itinerary-items/{id}', [ItineraryController::class, 'destroyItem']);
+
+    Route::get('/itineraries/{id}/lodgings', [LodgingController::class, 'index']);
+    Route::post('/itineraries/{id}/lodgings', [LodgingController::class, 'store']);
+    Route::put('/itineraries/{id}/lodgings/{lodgingId}', [LodgingController::class, 'update']);
+    Route::delete('/itineraries/{id}/lodgings/{lodgingId}', [LodgingController::class, 'destroy']);
 
     // AI-powered itinerary generation
     Route::middleware(['throttle:5,1'])->group(function () {
@@ -58,18 +65,10 @@ Route::middleware(['auth:sanctum'])->group(function () {
 // ADMIN API (Protected)
 // ========================================
 
+// Destinations, categories, zones and users are managed through the admin
+// web pages (routes/web.php, /admin/*), whose controllers return Inertia
+// pages rather than JSON, so only the stats endpoint is exposed here.
 Route::prefix('admin')->middleware(['auth:sanctum', 'admin'])->group(function () {
     // Dashboard stats
     Route::get('/stats', [DashboardController::class, 'stats']);
-
-    // Manage Destinations
-    Route::apiResource('destinations', AdminDestinationController::class);
-
-    // Manage Users
-    Route::get('/users', [AdminUserController::class, 'index']);
-    Route::patch('/users/{id}/role', [AdminUserController::class, 'updateRole']);
-
-    // Manage Categories/Zones
-    Route::apiResource('categories', AdminCategoryController::class);
-    Route::apiResource('zones', AdminZoneController::class);
 });

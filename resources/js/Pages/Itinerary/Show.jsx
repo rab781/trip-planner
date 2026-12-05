@@ -1,5 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import MapDisplay from '@/Components/Map/MapDisplay';
 import DraggableList from '@/Components/Itinerary/DraggableList';
@@ -25,6 +25,9 @@ export default function Show({ itinerary, itemsByDay = {}, budget = {} }) {
     const [currentBudget, setCurrentBudget] = useState(budget);
     const [isSaving, setIsSaving] = useState(false);
     const [mobileView, setMobileView] = useState('list'); // 'map' | 'list'
+    const [actionError, setActionError] = useState(null);
+    // Items with a delete request in flight; a second click must not send another DELETE
+    const removingIds = useRef(new Set());
 
     // Get all unique days
     const days = Object.keys(items).map(Number).sort((a, b) => a - b);
@@ -114,20 +117,60 @@ export default function Show({ itinerary, itemsByDay = {}, budget = {} }) {
     // Handle remove item
     const handleRemoveItem = useCallback(async (itemToRemove) => {
         if (!confirm('Hapus destinasi ini dari itinerary?')) return;
+        if (removingIds.current.has(itemToRemove.id)) return;
+
+        removingIds.current.add(itemToRemove.id);
+        const previousDayItems = items[activeDay] || [];
+        setActionError(null);
 
         // Optimistic update
         setItems(prev => ({
             ...prev,
-            [activeDay]: prev[activeDay].filter(item => item.id !== itemToRemove.id),
+            [activeDay]: previousDayItems.filter(item => item.id !== itemToRemove.id),
         }));
 
         try {
-            // TODO: Add API call to remove item
-            // await fetch(`/api/itinerary-items/${itemToRemove.id}`, { method: 'DELETE' });
+            const response = await fetch(`/api/itinerary-items/${itemToRemove.id}`, {
+                method: 'DELETE',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
+                },
+                credentials: 'same-origin',
+            });
+
+            const result = await response.json().catch(() => ({}));
+
+            if (!response.ok) {
+                throw new Error(result.message || `HTTP ${response.status}`);
+            }
+
+            // Renumbered sequence and recalculated distances for the rest of the day
+            if (result.data?.budget) {
+                setCurrentBudget(result.data.budget);
+            }
+            if (result.data?.items) {
+                const updatedItems = result.data.items;
+                setItems(prev => ({
+                    ...prev,
+                    [activeDay]: (prev[activeDay] || []).map(item => {
+                        const updated = updatedItems.find(u => u.id === item.id);
+                        return updated ? { ...item, ...updated } : item;
+                    }),
+                }));
+            }
         } catch (error) {
             console.error('Error removing item:', error);
+            // Roll back the optimistic removal so the list matches the server
+            setItems(prev => ({
+                ...prev,
+                [activeDay]: previousDayItems,
+            }));
+            setActionError('Destinasi gagal dihapus. Perubahan dibatalkan, coba lagi.');
+        } finally {
+            removingIds.current.delete(itemToRemove.id);
         }
-    }, [activeDay]);
+    }, [activeDay, items]);
 
     return (
         <AuthenticatedLayout
@@ -252,6 +295,12 @@ export default function Show({ itinerary, itemsByDay = {}, budget = {} }) {
                                     <span className="w-1 h-6 bg-teal-500 rounded-full"></span>
                                     Rurutan Perjalanan
                                 </h3>
+
+                                {actionError && (
+                                    <div role="alert" className="mb-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
+                                        {actionError}
+                                    </div>
+                                )}
 
                                 <div className="max-h-[600px] overflow-y-auto scrollbar-hide -mr-2 pr-2">
                                     <DraggableList

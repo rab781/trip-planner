@@ -1,6 +1,7 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
+import { useState } from 'react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { PlusIcon, MapPinIcon, CalendarDaysIcon, UsersIcon, CurrencyDollarIcon, ArrowRightIcon } from '@heroicons/react/24/outline';
+import { PlusIcon, MapPinIcon, CalendarDaysIcon, UsersIcon, CurrencyDollarIcon, ArrowRightIcon, TrashIcon } from '@heroicons/react/24/outline';
 import EmptyStateIllustration from '@/Components/Illustrations/EmptyStateIllustration';
 import { SuitcaseIcon, CalendarIcon, MapPinIcon as TravelMapPinIcon, SparklesIcon } from '@/Components/Icons/TravelIcons';
 import { useRevealOnScroll, useStaggeredReveal } from '@/Hooks/useIntersectionObserver';
@@ -36,6 +37,38 @@ export default function Index({ itineraries = [] }) {
         const endDate = new Date(end);
         const diff = Math.ceil((endDate - startDate) / (1000 * 60 * 60 * 24)) + 1;
         return diff;
+    };
+
+    const [deleteError, setDeleteError] = useState(null);
+    const [deletingId, setDeletingId] = useState(null);
+
+    const handleDelete = async (itinerary) => {
+        if (!confirm(`Yakin ingin menghapus rencana "${itinerary.title}"? Semua destinasi di dalamnya ikut terhapus.`)) return;
+
+        setDeleteError(null);
+        setDeletingId(itinerary.id);
+
+        try {
+            const response = await fetch(`/api/itineraries/${itinerary.id}`, {
+                method: 'DELETE',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
+                },
+                credentials: 'same-origin',
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+
+            router.reload({ only: ['itineraries'] });
+        } catch (error) {
+            console.error('Error deleting itinerary:', error);
+            setDeleteError(`Rencana "${itinerary.title}" gagal dihapus. Coba lagi.`);
+        } finally {
+            setDeletingId(null);
+        }
     };
 
     return (
@@ -92,6 +125,12 @@ export default function Index({ itineraries = [] }) {
                         </div>
                     ) : (
                         /* Itinerary Grid */
+                        <div>
+                        {deleteError && (
+                            <div role="alert" className="mb-6 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
+                                {deleteError}
+                            </div>
+                        )}
                         <div
                             ref={gridReveal.containerRef}
                             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
@@ -99,8 +138,8 @@ export default function Index({ itineraries = [] }) {
                             {itineraries.map((itinerary, index) => {
                                 const itemProps = gridReveal.getItemProps(index);
                                 return (
+                                    <div key={itinerary.id} className="relative h-full">
                                     <Link
-                                        key={itinerary.id}
                                         ref={itemProps.ref}
                                         href={route('itineraries.show', itinerary.id)}
                                         className={`group relative glass-card rounded-3xl overflow-hidden hover-lift flex flex-col h-full ${itemProps.className}`}
@@ -187,6 +226,17 @@ export default function Index({ itineraries = [] }) {
                                             </div>
                                         </div>
                                     </Link>
+                                    <button
+                                        type="button"
+                                        onClick={() => handleDelete(itinerary)}
+                                        disabled={deletingId === itinerary.id}
+                                        aria-label={`Hapus rencana ${itinerary.title}`}
+                                        title="Hapus rencana"
+                                        className="absolute top-3 right-3 z-10 p-2 text-white/80 hover:text-white hover:bg-white/20 rounded-full transition-all focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-teal-600 disabled:opacity-50 disabled:cursor-not-allowed"
+                                    >
+                                        <TrashIcon aria-hidden="true" className="w-5 h-5" />
+                                    </button>
+                                    </div>
                                 );
                             })}
 
@@ -205,6 +255,7 @@ export default function Index({ itineraries = [] }) {
                                     Mulai dari nol atau gunakan AI generator
                                 </span>
                             </Link>
+                        </div>
                         </div>
                     )}
                 </div>

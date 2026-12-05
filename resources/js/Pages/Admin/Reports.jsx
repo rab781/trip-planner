@@ -104,11 +104,11 @@ export default function Reports({ data }) {
                                     </thead>
                                     <tbody className="divide-y divide-gray-200">
                                         {data.itineraries_per_destination
-                                            .sort((a, b) => b.itineraries_count - a.itineraries_count)
+                                            .sort((a, b) => b.itinerary_items_count - a.itinerary_items_count)
                                             .slice(0, 10)
                                             .map((dest) => {
-                                                const maxCount = Math.max(...data.itineraries_per_destination.map(d => d.itineraries_count));
-                                                const percentage = maxCount > 0 ? (dest.itineraries_count / maxCount) * 100 : 0;
+                                                const maxCount = Math.max(...data.itineraries_per_destination.map(d => d.itinerary_items_count));
+                                                const percentage = maxCount > 0 ? (dest.itinerary_items_count / maxCount) * 100 : 0;
 
                                                 return (
                                                     <tr key={dest.id}>
@@ -116,7 +116,7 @@ export default function Reports({ data }) {
                                                             {dest.name}
                                                         </td>
                                                         <td className="px-4 py-3 text-sm text-gray-600">
-                                                            {dest.itineraries_count}
+                                                            {dest.itinerary_items_count}
                                                         </td>
                                                         <td className="px-4 py-3">
                                                             <div className="w-full bg-gray-200 rounded-full h-2">
