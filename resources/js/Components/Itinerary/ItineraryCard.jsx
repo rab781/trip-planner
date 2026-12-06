@@ -84,12 +84,12 @@ export default function ItineraryCard({
                 {(mandatoryTicket || optionalTickets.length > 0) && (
                     <div className="rounded-control border border-secondary bg-background p-3">
                         {mandatoryTicket && (
-                            <div className="flex items-center justify-between gap-3">
+                            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
                                 <div className="flex items-center gap-2">
                                     <TicketIcon className="h-4 w-4 shrink-0 text-button" aria-hidden="true" />
                                     <div>
                                         <p className="text-xs font-medium text-paragraph">Tiket masuk</p>
-                                        <p className="text-sm font-semibold tabular-nums text-headline">
+                                        <p className="whitespace-nowrap text-sm font-semibold tabular-nums text-headline">
                                             Rp {Number(mandatoryTicket.price || 0).toLocaleString('id-ID')}
                                         </p>
                                     </div>

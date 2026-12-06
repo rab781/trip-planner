@@ -264,7 +264,7 @@ export default function Show({ itinerary, itemsByDay = {}, budget = {} }) {
 
                 <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start">
                     {/* Peta */}
-                    <div className={`${mobileView === 'map' ? 'block' : 'hidden'} lg:sticky lg:top-6 lg:block`}>
+                    <div className={`min-w-0 ${mobileView === 'map' ? 'block' : 'hidden'} lg:sticky lg:top-6 lg:block`}>
                         <Card className="overflow-hidden">
                             <CardHeader className="flex items-center justify-between gap-4">
                                 <div>
@@ -287,7 +287,7 @@ export default function Show({ itinerary, itemsByDay = {}, budget = {} }) {
                     </div>
 
                     {/* Daftar hari, budget, dan penginapan */}
-                    <div className={`${mobileView === 'list' ? 'block' : 'hidden'} space-y-6 lg:block`}>
+                    <div className={`min-w-0 ${mobileView === 'list' ? 'block' : 'hidden'} space-y-6 lg:block`}>
                         <Card>
                             <CardHeader>
                                 <h2 className="text-h4 text-headline">Rurutan perjalanan</h2>
