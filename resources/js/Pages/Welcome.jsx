@@ -40,12 +40,6 @@ const features = [
     },
 ];
 
-const stats = [
-    { value: '50k+', label: 'Pengguna' },
-    { value: '100+', label: 'Destinasi' },
-    { value: '4.9/5', label: 'Rating' },
-];
-
 export default function Welcome({ auth }) {
     const [currentCityIndex, setCurrentCityIndex] = useState(0);
     const [isAnimating, setIsAnimating] = useState(false);
@@ -123,7 +117,7 @@ export default function Welcome({ auth }) {
                             <div className="space-y-8 text-center lg:col-span-6 lg:text-left">
                                 <span className="inline-flex h-9 items-center gap-2 rounded-full border border-brand-200 bg-brand-50 px-4 text-sm font-medium text-brand-800 dark:border-brand-800 dark:bg-brand-900/30 dark:text-brand-200">
                                     <span aria-hidden="true" className="h-2 w-2 rounded-full bg-button" />
-                                    #1 Smart Trip Planner di Indonesia
+                                    Smart Trip Planner
                                 </span>
 
                                 <h1 className="text-h1 text-headline">
@@ -152,17 +146,6 @@ export default function Welcome({ auth }) {
                                     </a>
                                 </div>
 
-                                <div className="flex items-center justify-center gap-8 pt-4 lg:justify-start">
-                                    {stats.map((stat, index) => (
-                                        <div key={stat.label} className="flex items-center gap-8">
-                                            {index > 0 && <div aria-hidden="true" className="h-10 w-px bg-secondary" />}
-                                            <div className="text-center lg:text-left">
-                                                <p className="text-h4 font-bold tabular-nums text-headline">{stat.value}</p>
-                                                <p className="text-sm text-paragraph">{stat.label}</p>
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
                             </div>
 
                             <figure className="overflow-hidden rounded-card border border-secondary bg-main shadow-sm lg:col-span-6">
