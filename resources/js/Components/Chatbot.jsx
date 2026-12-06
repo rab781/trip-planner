@@ -1,5 +1,7 @@
 import { useState, useRef, useEffect, useId } from 'react';
 import { ChatBubbleLeftRightIcon, XMarkIcon, PaperAirplaneIcon, SparklesIcon } from '@heroicons/react/24/outline';
+import Button from '@/Components/UI/Button';
+import { fieldBase, fieldBorder } from '@/Components/UI/Input';
 
 export default function Chatbot() {
     const [isOpen, setIsOpen] = useState(false);
@@ -137,67 +139,62 @@ export default function Chatbot() {
         <>
             {/* Floating Chat Button */}
             <button
+                type="button"
                 onClick={() => setIsOpen(!isOpen)}
                 aria-expanded={isOpen}
                 aria-controls={chatWindowId}
-                aria-label={isOpen ? "Tutup chat" : "Buka chat"}
-                className={`fixed bottom-6 right-6 z-50 p-4 rounded-full shadow-2xl transition-all duration-300 transform hover:scale-110 focus:outline-none focus:ring-2 focus:ring-button focus:ring-offset-2 ${
-                    isOpen
-                        ? 'bg-gradient-to-r from-red-500 to-red-600'
-                        : 'bg-gradient-to-r from-button to-highlight'
-                }`}
+                aria-label={isOpen ? 'Tutup chat' : 'Buka chat'}
+                className="fixed bottom-6 right-6 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-button text-button-text shadow-sm transition-colors duration-200 hover:bg-button/90 motion-safe:hover:scale-105"
             >
                 {isOpen ? (
-                    <XMarkIcon className="h-6 w-6 text-white" aria-hidden="true" />
+                    <XMarkIcon className="h-6 w-6" aria-hidden="true" />
                 ) : (
-                    <div className="relative">
-                        <ChatBubbleLeftRightIcon className="h-6 w-6 text-white" aria-hidden="true" />
-                        <span className="absolute -top-1 -right-1 w-3 h-3 bg-tertiary rounded-full animate-ping"></span>
-                        <span className="absolute -top-1 -right-1 w-3 h-3 bg-tertiary rounded-full"></span>
-                    </div>
+                    <span className="relative">
+                        <ChatBubbleLeftRightIcon className="h-6 w-6" aria-hidden="true" />
+                        <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-tertiary motion-safe:animate-ping" aria-hidden="true"></span>
+                        <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-tertiary" aria-hidden="true"></span>
+                    </span>
                 )}
             </button>
 
             {/* Chat Window */}
             <div
                 id={chatWindowId}
-                className={`fixed bottom-24 right-6 z-50 w-96 bg-white rounded-2xl shadow-2xl transition-all duration-300 transform ${
-                    isOpen ? 'opacity-100 scale-100' : 'opacity-0 scale-95 pointer-events-none'
+                className={`fixed bottom-24 right-6 z-50 flex w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-card border border-secondary bg-main shadow-sm transition-all duration-200 ${
+                    isOpen ? 'translate-y-0 scale-100 opacity-100' : 'pointer-events-none invisible translate-y-2 scale-95 opacity-0'
                 }`}
             >
                 {/* Header */}
-                <div className="bg-gradient-to-r from-button to-highlight p-4 rounded-t-2xl">
-                    <div className="flex items-center space-x-3">
-                        <div className="relative">
-                            <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center">
-                                <SparklesIcon className="h-6 w-6 text-button" aria-hidden="true" />
-                            </div>
-                            <span className="absolute bottom-0 right-0 w-3 h-3 bg-green-400 rounded-full border-2 border-white"></span>
+                <div className="flex items-center gap-3 bg-button px-4 py-3 text-button-text">
+                    <div className="relative">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-main">
+                            <SparklesIcon className="h-6 w-6 text-button" aria-hidden="true" />
                         </div>
-                        <div>
-                            <h3 className="text-white font-semibold">Andi - Tour Guide</h3>
-                            <p className="text-white/80 text-xs">Berpengalaman 15 tahun</p>
-                        </div>
+                        <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-button bg-green-500" aria-hidden="true"></span>
+                    </div>
+                    <div>
+                        <h3 className="font-semibold">Andi - Tour Guide</h3>
+                        <p className="text-xs">Berpengalaman 15 tahun</p>
                     </div>
                 </div>
 
                 {/* Messages */}
-                <div className="h-96 overflow-y-auto p-4 space-y-4 bg-gray-50">
+                <div className="h-96 max-w-full space-y-4 overflow-y-auto bg-background p-4">
                     {messages.map((message) => (
                         <div
                             key={message.id}
                             className={`flex ${message.sender === 'user' ? 'justify-end' : 'justify-start'}`}
                         >
                             <div
-                                className={`max-w-[80%] rounded-2xl px-4 py-2 ${
+                                className={`max-w-[80%] rounded-2xl px-4 py-2.5 ${
                                     message.sender === 'user'
-                                        ? 'bg-gradient-to-r from-button to-highlight text-white'
-                                        : 'bg-white text-headline shadow-sm border border-secondary'
+                                        ? 'bg-button text-button-text'
+                                        : 'border border-secondary bg-main text-headline shadow-sm'
                                 }`}
                             >
-                                <p className="text-sm whitespace-pre-line">{message.text}</p>
-                                <p className={`text-xs mt-1 ${
-                                    message.sender === 'user' ? 'text-white/70' : 'text-gray-400'
+                                <p className="whitespace-pre-line text-sm">{message.text}</p>
+                                <p className={`mt-1 text-xs ${
+                                    message.sender === 'user' ? 'text-button-text' : 'text-paragraph'
                                 }`}>
                                     {message.timestamp.toLocaleTimeString('id-ID', {
                                         hour: '2-digit',
@@ -210,11 +207,11 @@ export default function Chatbot() {
 
                     {isTyping && (
                         <div className="flex justify-start">
-                            <div className="bg-white rounded-2xl px-4 py-3 shadow-sm border border-secondary">
-                                <div className="flex space-x-2">
-                                    <div className="w-2 h-2 bg-button rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></div>
-                                    <div className="w-2 h-2 bg-button rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
-                                    <div className="w-2 h-2 bg-button rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
+                            <div className="rounded-2xl border border-secondary bg-main px-4 py-3 shadow-sm">
+                                <div className="flex space-x-2" role="status" aria-label="Andi sedang mengetik">
+                                    <div className="h-2 w-2 rounded-full bg-paragraph motion-safe:animate-bounce" style={{ animationDelay: '0ms' }}></div>
+                                    <div className="h-2 w-2 rounded-full bg-paragraph motion-safe:animate-bounce" style={{ animationDelay: '150ms' }}></div>
+                                    <div className="h-2 w-2 rounded-full bg-paragraph motion-safe:animate-bounce" style={{ animationDelay: '300ms' }}></div>
                                 </div>
                             </div>
                         </div>
@@ -225,14 +222,15 @@ export default function Chatbot() {
 
                 {/* Quick Questions */}
                 {messages.length <= 2 && (
-                    <div className="px-4 py-2 border-t border-secondary bg-white">
-                        <p className="text-xs text-paragraph mb-2">Pertanyaan Cepat:</p>
+                    <div className="border-t border-secondary bg-main px-4 py-3">
+                        <p className="mb-2 text-sm text-paragraph">Pertanyaan cepat:</p>
                         <div className="flex flex-wrap gap-2">
                             {quickQuestions.map((question, index) => (
                                 <button
+                                    type="button"
                                     key={index}
                                     onClick={() => handleQuickQuestion(question)}
-                                    className="text-xs px-3 py-1.5 bg-background text-button rounded-full hover:bg-gradient-to-r hover:from-button hover:to-highlight hover:text-white transition-all"
+                                    className="inline-flex h-10 items-center rounded-full border border-secondary bg-background px-4 text-sm font-medium text-headline transition-colors hover:border-button hover:text-button"
                                 >
                                     {question}
                                 </button>
@@ -242,24 +240,24 @@ export default function Chatbot() {
                 )}
 
                 {/* Input */}
-                <form onSubmit={handleSendMessage} className="p-4 border-t border-secondary bg-white rounded-b-2xl">
-                    <div className="flex items-center space-x-2">
+                <form onSubmit={handleSendMessage} className="border-t border-secondary bg-main p-4">
+                    <div className="flex items-center gap-2">
                         <input
                             type="text"
                             aria-label="Ketik pertanyaan Anda"
                             value={inputMessage}
                             onChange={(e) => setInputMessage(e.target.value)}
                             placeholder="Ketik pertanyaan Anda..."
-                            className="flex-1 px-4 py-2 border-2 border-secondary rounded-full focus:ring-2 focus:ring-button focus:border-button outline-none text-sm"
+                            className={`${fieldBase} ${fieldBorder} min-w-0 flex-1 px-4`}
                         />
-                        <button
+                        <Button
                             type="submit"
                             disabled={!inputMessage.trim()}
                             aria-label="Kirim pesan"
-                            className="p-2 bg-gradient-to-r from-button to-highlight text-white rounded-full hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                            className="h-10 w-10 shrink-0 px-0"
                         >
                             <PaperAirplaneIcon className="h-5 w-5" aria-hidden="true" />
-                        </button>
+                        </Button>
                     </div>
                 </form>
             </div>
