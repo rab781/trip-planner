@@ -1,10 +1,9 @@
-import InputError from '@/Components/InputError';
-import InputLabel from '@/Components/InputLabel';
-import PrimaryButton from '@/Components/PrimaryButton';
-import TextInput from '@/Components/TextInput';
-import Checkbox from '@/Components/Checkbox';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { ShieldCheckIcon } from '@heroicons/react/24/outline';
+import Alert from '@/Components/UI/Alert';
+import Button from '@/Components/UI/Button';
+import Card, { CardBody } from '@/Components/UI/Card';
+import Input from '@/Components/UI/Input';
 
 export default function AdminLogin({ status }) {
     const { data, setData, post, processing, errors, reset } = useForm({
@@ -25,131 +24,93 @@ export default function AdminLogin({ status }) {
         <>
             <Head title="Admin Login - Smart Trip Planner" />
 
-            <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 flex items-center justify-center p-4">
-                <div className="w-full max-w-md">
-                    {/* Logo & Header */}
-                    <div className="text-center mb-8">
-                        <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-button to-highlight rounded-2xl mb-4 shadow-xl">
-                            <ShieldCheckIcon className="h-12 w-12 text-white" />
-                        </div>
-                        <h1 className="text-3xl font-bold text-white mb-2">Admin Panel</h1>
-                        <p className="text-gray-400">Smart Trip Planner - Bandung Tourism</p>
-                    </div>
+            <div className="flex min-h-screen items-center justify-center bg-background p-4 transition-colors duration-300 sm:p-6">
+                <div className="w-full max-w-md space-y-6">
+                    <header className="text-center">
+                        <span
+                            aria-hidden="true"
+                            className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-card bg-button text-button-text"
+                        >
+                            <ShieldCheckIcon className="h-8 w-8" />
+                        </span>
+                        <h1 className="text-h3 text-headline">Admin Panel</h1>
+                        <p className="mt-2 text-sm text-paragraph">Smart Trip Planner - Bandung Tourism</p>
+                    </header>
 
-                    {/* Card Form */}
-                    <div className="bg-gray-800/50 backdrop-blur-sm rounded-2xl shadow-2xl p-8 border-2 border-button/30">
-                        {status && (
-                            <div className="mb-4 px-4 py-3 text-sm font-medium text-highlight bg-highlight/10 rounded-lg border border-highlight/30">
-                                {status}
-                            </div>
-                        )}
+                    <Card>
+                        <CardBody className="space-y-6 sm:p-8">
+                            {status && <Alert variant="info">{status}</Alert>}
 
-                        {errors.email && (
-                            <div className="mb-4 px-4 py-3 text-sm font-medium text-red-400 bg-red-900/30 rounded-lg border border-red-700">
-                                {errors.email}
-                            </div>
-                        )}
+                            {errors.email && <Alert>{errors.email}</Alert>}
 
-                        <form onSubmit={submit} className="space-y-6">
-                            <div>
-                                <InputLabel
-                                    htmlFor="email"
-                                    value="Email Admin"
-                                    className="text-gray-300 font-medium"
-                                />
-
-                                <TextInput
+                            <form onSubmit={submit} className="space-y-5">
+                                <Input
                                     id="email"
                                     type="email"
                                     name="email"
+                                    label="Email Admin"
                                     value={data.email}
-                                    className="mt-2 block w-full px-4 py-3 bg-gray-900/50 border-2 border-button/30 rounded-lg focus:ring-2 focus:ring-button focus:border-button text-white placeholder-gray-400"
                                     autoComplete="username"
-                                    isFocused={true}
+                                    autoFocus
                                     placeholder="admin@tripplanner.com"
                                     onChange={(e) => setData('email', e.target.value)}
                                 />
 
-                                <InputError message={errors.email} className="mt-2 text-red-400" />
-                            </div>
-
-                            <div>
-                                <InputLabel
-                                    htmlFor="password"
-                                    value="Password"
-                                    className="text-gray-300 font-medium"
-                                />
-
-                                <TextInput
+                                <Input
                                     id="password"
                                     type="password"
                                     name="password"
+                                    label="Password"
                                     value={data.password}
-                                    className="mt-2 block w-full px-4 py-3 bg-gray-900/50 border-2 border-button/30 rounded-lg focus:ring-2 focus:ring-button focus:border-button text-white placeholder-gray-400"
                                     autoComplete="current-password"
                                     placeholder="••••••••"
                                     onChange={(e) => setData('password', e.target.value)}
+                                    error={errors.password}
                                 />
 
-                                <InputError message={errors.password} className="mt-2 text-red-400" />
-                            </div>
-
-                            <div className="flex items-center justify-between">
-                                <label className="flex items-center">
-                                    <Checkbox
+                                <label className="flex min-h-10 cursor-pointer items-center gap-3 text-sm text-headline">
+                                    <input
+                                        type="checkbox"
                                         name="remember"
                                         checked={data.remember}
-                                        onChange={(e) =>
-                                            setData('remember', e.target.checked)
-                                        }
-                                        className="rounded border-gray-600 bg-gray-700"
+                                        onChange={(e) => setData('remember', e.target.checked)}
+                                        className="h-5 w-5 rounded border-paragraph accent-button focus-visible:outline-offset-2"
                                     />
-                                    <span className="ms-2 text-sm text-gray-300">
-                                        Ingat saya
-                                    </span>
+                                    Ingat saya
                                 </label>
-                            </div>
 
-                            <PrimaryButton
-                                className="w-full justify-center py-3 bg-gradient-to-r from-button to-highlight hover:opacity-90 text-white font-semibold rounded-lg shadow-lg hover:shadow-xl transition"
-                                disabled={processing}
-                            >
-                                {processing ? 'Memproses...' : 'Masuk ke Admin Panel'}
-                            </PrimaryButton>
-                        </form>
+                                <Button type="submit" size="lg" disabled={processing} className="w-full">
+                                    {processing ? 'Memproses...' : 'Masuk ke Admin Panel'}
+                                </Button>
+                            </form>
 
-                        <div className="mt-6 pt-6 border-t border-gray-700 text-center">
-                            <p className="text-sm text-gray-400">
-                                Bukan admin?{' '}
-                                <Link
-                                    href={route('login')}
-                                    className="text-button hover:text-highlight font-medium"
-                                >
-                                    Login sebagai User
-                                </Link>
-                            </p>
-                        </div>
-
-                        <div className="mt-4 text-center">
-                            <Link
-                                href="/"
-                                className="text-xs text-gray-500 hover:text-gray-400"
-                            >
-                                ← Kembali ke Beranda
-                            </Link>
-                        </div>
-                    </div>
-
-                    {/* Security Notice */}
-                    <div className="mt-6 bg-tertiary/10 border border-tertiary/30 rounded-lg p-4">
-                        <div className="flex items-start space-x-3">
-                            <ShieldCheckIcon className="h-5 w-5 text-tertiary flex-shrink-0 mt-0.5" />
-                            <div className="text-xs text-gray-300">
-                                <p className="font-semibold mb-1 text-tertiary">Akses Terbatas</p>
-                                <p className="text-gray-400">
-                                    Halaman ini hanya untuk administrator. Aktivitas login akan dicatat untuk keamanan sistem.
+                            <div className="space-y-2 border-t border-secondary pt-5 text-center text-sm text-paragraph">
+                                <p>
+                                    Bukan admin?{' '}
+                                    <Link
+                                        href={route('login')}
+                                        className="inline-flex h-10 items-center font-semibold text-button underline-offset-4 hover:underline"
+                                    >
+                                        Login sebagai User
+                                    </Link>
                                 </p>
+                                <Link
+                                    href="/"
+                                    className="inline-flex h-10 items-center text-paragraph underline-offset-4 hover:text-headline hover:underline"
+                                >
+                                    <span aria-hidden="true" className="me-1">←</span> Kembali ke Beranda
+                                </Link>
                             </div>
+                        </CardBody>
+                    </Card>
+
+                    <div className="flex gap-3 rounded-card border border-secondary bg-main p-4 text-sm">
+                        <ShieldCheckIcon className="mt-0.5 h-5 w-5 shrink-0 text-tertiary" aria-hidden="true" />
+                        <div>
+                            <p className="font-semibold text-headline">Akses Terbatas</p>
+                            <p className="mt-1 text-paragraph">
+                                Halaman ini hanya untuk administrator. Aktivitas login akan dicatat untuk keamanan sistem.
+                            </p>
                         </div>
                     </div>
                 </div>

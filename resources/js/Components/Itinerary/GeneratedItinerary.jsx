@@ -1,5 +1,5 @@
 import { useState, useId } from 'react';
-import { useDraggable, useDroppable, DndContext, closestCenter, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
+import { DndContext, closestCenter, PointerSensor, KeyboardSensor, useSensor, useSensors } from '@dnd-kit/core';
 import { SortableContext, arrayMove, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import {
@@ -10,28 +10,26 @@ import {
     TrashIcon,
     ArrowsUpDownIcon,
     ChevronDownIcon,
-    ChevronUpIcon,
     InformationCircleIcon,
-    ExclamationTriangleIcon,
 } from '@heroicons/react/24/outline';
+import Alert from '@/Components/UI/Alert';
+import Button from '@/Components/UI/Button';
 import DestinationBadges from './DestinationBadges';
 import DestinationDetailPanel from './DestinationDetailPanel';
 import DestinationReplacementModal from './DestinationReplacementModal';
 import TicketSelector from './TicketSelector';
 import { selectedTicketIds } from './ticketSelection';
 
+const formatRupiah = (amount) => `Rp ${Number(amount || 0).toLocaleString('id-ID')}`;
+
 /**
- * Sortable Destination Card
+ * One stop on the day's timeline. The li is the sortable node, so the dot
+ * on the timeline line moves together with the card while dragging.
  */
-function SortableDestinationCard({ destination, index, onViewDetail, onReplace, onRemove, onTicketsChange }) {
-    const {
-        attributes,
-        listeners,
-        setNodeRef,
-        transform,
-        transition,
-        isDragging,
-    } = useSortable({ id: destination.id });
+function SortableStop({ destination, index, onViewDetail, onReplace, onRemove, onTicketsChange }) {
+    const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+        id: destination.id,
+    });
 
     const style = {
         transform: CSS.Transform.toString(transform),
@@ -39,120 +37,111 @@ function SortableDestinationCard({ destination, index, onViewDetail, onReplace, 
     };
 
     return (
-        <div
-            ref={setNodeRef}
-            style={style}
-            className={`group relative glass-card p-4 rounded-2xl transition-all duration-300 hover:shadow-lg border border-white/20 ${isDragging ? 'shadow-2xl scale-105 z-50 ring-2 ring-teal-500/50 bg-white/90 dark:bg-gray-800/90' : 'hover:bg-white/40 dark:hover:bg-gray-800/40'
-                }`}
-        >
-            <div className="flex items-start gap-4">
-                {/* Drag Handle */}
-                <button
-                    {...attributes}
-                    {...listeners}
-                    aria-label={`Ubah urutan ${destination.name}`}
-                    className="mt-1 p-1.5 text-gray-400 hover:text-teal-600 hover:bg-teal-50 dark:hover:bg-teal-900/30 rounded-lg cursor-grab active:cursor-grabbing transition-colors focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-1 dark:focus:ring-offset-gray-800"
-                >
-                    <ArrowsUpDownIcon className="w-5 h-5" aria-hidden="true" />
-                </button>
+        <li ref={setNodeRef} style={style} className="relative">
+            {/* Dot on the timeline line (line is the ol's left border) */}
+            <span
+                aria-hidden="true"
+                className="absolute top-5 -left-[41px] h-4 w-4 rounded-full border-2 border-button bg-main"
+            />
 
-                {/* Sequence Number */}
-                <div className="w-8 h-8 flex-shrink-0 bg-gradient-to-br from-teal-500 to-teal-600 text-white rounded-xl flex items-center justify-center text-sm font-bold shadow-md shadow-teal-500/20">
-                    {index + 1}
-                </div>
+            <article
+                className={`rounded-card border bg-main p-4 shadow-sm transition-shadow duration-200 sm:p-5 ${isDragging
+                        ? 'border-button shadow-md ring-2 ring-button/40'
+                        : 'border-secondary'
+                    }`}
+            >
+                <div className="flex items-start gap-3">
+                    <Button
+                        variant="ghost"
+                        {...attributes}
+                        {...listeners}
+                        aria-label={`Ubah urutan ${destination.name}`}
+                        className="!px-0 w-10 shrink-0 cursor-grab active:cursor-grabbing"
+                    >
+                        <ArrowsUpDownIcon className="h-5 w-5" aria-hidden="true" />
+                    </Button>
 
-                {/* Destination Info */}
-                <div className="flex-1 min-w-0">
-                    <div className="flex items-start justify-between gap-3">
-                        <div>
-                            <h4 className="font-bold text-gray-900 dark:text-white truncate pr-2 group-hover:text-teal-700 dark:group-hover:text-teal-300 transition-colors">
-                                {destination.name}
-                            </h4>
-                            <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400 mt-1">
-                                <span className="flex items-center gap-1 bg-gray-100 dark:bg-gray-700/50 px-2 py-0.5 rounded-full">
-                                    <MapPinIcon className="w-3 h-3" />
-                                    {destination.zone}
-                                </span>
-                                {destination.rating > 0 && (
-                                    <span className="flex items-center gap-1 bg-yellow-50 dark:bg-yellow-900/20 text-yellow-700 dark:text-yellow-500 px-2 py-0.5 rounded-full border border-yellow-100 dark:border-yellow-900/30">
-                                        <StarIcon className="w-3 h-3 fill-current" />
-                                        {destination.rating}
+                    <div className="min-w-0 flex-1">
+                        <div className="flex items-start justify-between gap-3">
+                            <div className="min-w-0">
+                                <p className="text-xs font-semibold uppercase tracking-wider text-paragraph">
+                                    Urutan {index + 1}
+                                </p>
+                                <h4 className="truncate font-semibold text-headline">{destination.name}</h4>
+                                <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-paragraph">
+                                    <span className="inline-flex items-center gap-1">
+                                        <MapPinIcon className="h-4 w-4" aria-hidden="true" />
+                                        {destination.zone}
                                     </span>
+                                    {destination.rating > 0 && (
+                                        <span className="inline-flex items-center gap-1">
+                                            <StarIcon className="h-4 w-4 fill-current" aria-hidden="true" />
+                                            {destination.rating}
+                                            <span className="sr-only">bintang</span>
+                                        </span>
+                                    )}
+                                </p>
+                            </div>
+
+                            <div className="shrink-0 text-right">
+                                <p className="font-semibold tabular-nums text-button">
+                                    {formatRupiah(destination.min_ticket_price)}
+                                </p>
+                                {destination.avg_duration && (
+                                    <p className="mt-0.5 inline-flex items-center gap-1 text-sm text-paragraph">
+                                        <ClockIcon className="h-4 w-4" aria-hidden="true" />
+                                        {destination.avg_duration} menit
+                                    </p>
                                 )}
                             </div>
                         </div>
 
-                        {/* Price */}
-                        <div className="text-right flex-shrink-0">
-                            <p className="text-sm font-bold text-teal-600 dark:text-teal-400">
-                                Rp {Number(destination.min_ticket_price || 0).toLocaleString('id-ID')}
+                        {destination.badges && destination.badges.length > 0 && (
+                            <div className="mt-3">
+                                <DestinationBadges badges={destination.badges} size="sm" />
+                            </div>
+                        )}
+
+                        {destination.distance_from_prev && (
+                            <p className="mt-3 text-sm text-paragraph">
+                                {destination.distance_from_prev.toFixed(1)} km dari sebelumnya
                             </p>
-                            {destination.avg_duration && (
-                                <p className="text-[10px] text-gray-500 flex items-center justify-end gap-1 mt-0.5 bg-gray-50 dark:bg-gray-800 px-1.5 py-0.5 rounded-md inline-block">
-                                    <ClockIcon className="w-3 h-3" />
-                                    {destination.avg_duration} m
-                                </p>
-                            )}
+                        )}
+
+                        <TicketSelector
+                            ticketVariants={destination.ticket_variants ?? []}
+                            selectedIds={selectedTicketIds(destination)}
+                            onChange={(ids) => onTicketsChange(destination, ids)}
+                            className="mt-4"
+                        />
+
+                        <div className="mt-4 flex flex-wrap gap-2 border-t border-secondary pt-3">
+                            <Button variant="ghost" onClick={() => onViewDetail(destination)}>
+                                <InformationCircleIcon className="h-4 w-4" aria-hidden="true" />
+                                Detail
+                                <span className="sr-only">{destination.name}</span>
+                            </Button>
+                            <Button variant="ghost" onClick={() => onReplace(destination)}>
+                                <ArrowPathIcon className="h-4 w-4" aria-hidden="true" />
+                                Ganti
+                                <span className="sr-only">{destination.name}</span>
+                            </Button>
+                            <Button variant="ghost" className="!text-tertiary" onClick={() => onRemove(destination)}>
+                                <TrashIcon className="h-4 w-4" aria-hidden="true" />
+                                Hapus
+                                <span className="sr-only">{destination.name}</span>
+                            </Button>
                         </div>
-                    </div>
-
-                    {/* Badges */}
-                    {destination.badges && destination.badges.length > 0 && (
-                        <div className="mt-3">
-                            <DestinationBadges badges={destination.badges} size="xs" />
-                        </div>
-                    )}
-
-                    {/* Distance from previous */}
-                    {destination.distance_from_prev && (
-                        <div className="flex items-center gap-2 mt-3 text-xs text-gray-400 dark:text-gray-500">
-                            <div className="h-4 w-px bg-gray-200 dark:bg-gray-700 mx-1"></div>
-                            <span>{destination.distance_from_prev.toFixed(1)} km dari sebelumnya</span>
-                        </div>
-                    )}
-
-                    {/* Ticket variants */}
-                    <TicketSelector
-                        ticketVariants={destination.ticket_variants ?? []}
-                        selectedIds={selectedTicketIds(destination)}
-                        onChange={(ids) => onTicketsChange(destination, ids)}
-                        className="mt-3"
-                    />
-
-                    {/* Actions */}
-                    <div className="flex items-center gap-1 mt-4 pt-3 border-t border-gray-100 dark:border-gray-700/50 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <button
-                            onClick={() => onViewDetail(destination)}
-                            className="flex-1 py-1.5 text-xs font-medium text-teal-600 hover:bg-teal-50 dark:hover:bg-teal-900/30 rounded-lg flex items-center justify-center gap-1.5 transition-colors"
-                        >
-                            <InformationCircleIcon className="w-4 h-4" />
-                            Detail
-                        </button>
-                        <div className="w-px h-4 bg-gray-200 dark:bg-gray-700"></div>
-                        <button
-                            onClick={() => onReplace(destination)}
-                            className="flex-1 py-1.5 text-xs font-medium text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-lg flex items-center justify-center gap-1.5 transition-colors"
-                        >
-                            <ArrowPathIcon className="w-4 h-4" />
-                            Ganti
-                        </button>
-                        <div className="w-px h-4 bg-gray-200 dark:bg-gray-700"></div>
-                        <button
-                            onClick={() => onRemove(destination)}
-                            className="flex-1 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-lg flex items-center justify-center gap-1.5 transition-colors"
-                        >
-                            <TrashIcon className="w-4 h-4" />
-                            Hapus
-                        </button>
                     </div>
                 </div>
-            </div>
-        </div>
+            </article>
+        </li>
     );
 }
 
 /**
- * Day Section with destinations
+ * One day of the timeline: a header that expands or collapses the day,
+ * and the stops of that day along a vertical line.
  */
 function DaySection({
     day,
@@ -163,21 +152,23 @@ function DaySection({
     onReplace,
     onRemove,
     onReorder,
-    onTicketsChange
+    onTicketsChange,
 }) {
     const contentId = useId();
+    const headingId = useId();
     const sensors = useSensors(
         useSensor(PointerSensor, {
             activationConstraint: {
                 distance: 8,
             },
-        })
+        }),
+        useSensor(KeyboardSensor)
     );
 
     const handleDragEnd = (event) => {
         const { active, over } = event;
 
-        if (active.id !== over?.id) {
+        if (over && active.id !== over.id) {
             const oldIndex = day.destinations.findIndex(d => d.id === active.id);
             const newIndex = day.destinations.findIndex(d => d.id === over.id);
             const newOrder = arrayMove(day.destinations, oldIndex, newIndex);
@@ -189,95 +180,82 @@ function DaySection({
     const totalTickets = day.destinations.reduce((sum, d) => sum + Number(d.min_ticket_price || 0), 0);
 
     return (
-        <div className="glass-card rounded-2xl overflow-hidden border border-white/20 shadow-sm hover:shadow-md transition-all">
-            {/* Day Header */}
+        <section aria-labelledby={headingId} className="rounded-card border border-secondary bg-main shadow-sm">
             <button
+                type="button"
                 onClick={onToggle}
                 aria-expanded={isExpanded}
                 aria-controls={contentId}
-                className="w-full px-6 py-5 flex items-center justify-between hover:bg-white/40 dark:hover:bg-gray-800/40 transition-colors focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-inset"
+                className="flex min-h-10 w-full items-center gap-4 rounded-card p-4 text-left sm:p-5"
             >
-                <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 bg-gradient-to-br from-gray-800 to-gray-900 text-white rounded-xl flex items-center justify-center font-bold font-display text-lg shadow-lg">
-                        {day.day}
-                    </div>
-                    <div className="text-left">
-                        <h3 className="font-bold text-lg text-gray-900 dark:text-white">Hari {day.day}</h3>
-                        <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
-                            {day.destinations.length} destinasi • ~{Math.round(totalDuration / 60)} jam
-                        </p>
-                    </div>
-                </div>
-
-                <div className="flex items-center gap-4">
-                    <span className="text-sm font-bold text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-900/20 px-3 py-1 rounded-lg">
-                        Rp {Number(totalTickets).toLocaleString('id-ID')}
+                <span
+                    aria-hidden="true"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-button font-display text-base font-bold text-button-text"
+                >
+                    {day.day}
+                </span>
+                <span className="min-w-0 flex-1">
+                    <span id={headingId} className="block font-display text-xl font-bold leading-tight text-headline">
+                        Hari {day.day}
                     </span>
-                    <div className={`p-2 rounded-full transition-all duration-300 ${isExpanded ? 'bg-gray-100 dark:bg-gray-700 rotate-180' : 'bg-transparent'}`}>
-                        <ChevronDownIcon className="w-5 h-5 text-gray-500" aria-hidden="true" />
-                    </div>
-                </div>
+                    <span className="block text-sm text-paragraph">
+                        {day.destinations.length} destinasi · ~{Math.round(totalDuration / 60)} jam · tiket {formatRupiah(totalTickets)}
+                    </span>
+                </span>
+                <ChevronDownIcon
+                    className={`h-5 w-5 shrink-0 text-paragraph transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`}
+                    aria-hidden="true"
+                />
             </button>
 
-            {/* Day Content */}
             <div
                 id={contentId}
-                className={`transition-all duration-300 ease-in-out border-t border-gray-100 dark:border-gray-700/50 ${isExpanded ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4 hidden'
-                }`}>
-                <div className="px-5 pb-5 pt-3">
-                    {/* Regenerate Day Button */}
-                    <div className="flex justify-end mb-4">
-                        <button
-                            onClick={() => onRegenerate(day.day)}
-                            className="text-xs font-medium text-teal-600 hover:text-teal-700 flex items-center gap-1.5 px-3 py-1.5 hover:bg-teal-50 dark:hover:bg-teal-900/20 rounded-lg transition-colors"
-                        >
-                            <ArrowPathIcon className="w-4 h-4" />
-                            Generate Ulang Hari Ini
-                        </button>
-                    </div>
-
-                    {/* Destinations List */}
-                    {day.destinations.length > 0 ? (
-                        <DndContext
-                            sensors={sensors}
-                            collisionDetection={closestCenter}
-                            onDragEnd={handleDragEnd}
-                        >
-                            <SortableContext
-                                items={day.destinations.map(d => d.id)}
-                                strategy={verticalListSortingStrategy}
-                            >
-                                <div className="space-y-3">
-                                    {day.destinations.map((dest, index) => (
-                                        <SortableDestinationCard
-                                            key={dest.id}
-                                            destination={dest}
-                                            index={index}
-                                            onViewDetail={onViewDetail}
-                                            onReplace={onReplace}
-                                            onRemove={onRemove}
-                                            onTicketsChange={onTicketsChange}
-                                        />
-                                    ))}
-                                </div>
-                            </SortableContext>
-                        </DndContext>
-                    ) : (
-                        <div className="text-center py-12 glass-card rounded-xl border-dashed border-2 border-gray-200 dark:border-gray-700">
-                            <MapPinIcon className="w-12 h-12 mx-auto text-gray-300 dark:text-gray-600 mb-3" />
-                            <p className="font-medium text-gray-900 dark:text-white">Tidak ada destinasi</p>
-                            <p className="text-sm text-gray-500">Destinasi untuk hari ini kosong</p>
-                        </div>
-                    )}
+                hidden={!isExpanded}
+                className="border-t border-secondary px-4 pb-5 pt-4 sm:px-5"
+            >
+                <div className="mb-4 flex justify-end">
+                    <Button variant="ghost" onClick={() => onRegenerate(day.day)}>
+                        <ArrowPathIcon className="h-4 w-4" aria-hidden="true" />
+                        Generate ulang hari ini
+                    </Button>
                 </div>
+
+                {day.destinations.length > 0 ? (
+                    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+                        <SortableContext
+                            items={day.destinations.map(d => d.id)}
+                            strategy={verticalListSortingStrategy}
+                        >
+                            <ol className="ml-5 space-y-6 border-l-2 border-secondary pl-8">
+                                {day.destinations.map((dest, index) => (
+                                    <SortableStop
+                                        key={dest.id}
+                                        destination={dest}
+                                        index={index}
+                                        onViewDetail={onViewDetail}
+                                        onReplace={onReplace}
+                                        onRemove={onRemove}
+                                        onTicketsChange={onTicketsChange}
+                                    />
+                                ))}
+                            </ol>
+                        </SortableContext>
+                    </DndContext>
+                ) : (
+                    <div className="rounded-control border border-dashed border-secondary p-6 text-center">
+                        <MapPinIcon className="mx-auto mb-2 h-10 w-10 text-paragraph" aria-hidden="true" />
+                        <p className="font-semibold text-headline">Tidak ada destinasi</p>
+                        <p className="text-sm text-paragraph">Destinasi untuk hari ini kosong.</p>
+                    </div>
+                )}
             </div>
-        </div>
+        </section>
     );
 }
 
 /**
  * Generated Itinerary Component
- * Displays AI-generated itinerary with drag-drop, regenerate, and replace features
+ * Day-by-day timeline with drag-drop reorder, per-day regenerate, replace and remove.
  */
 export default function GeneratedItinerary({
     days = [],
@@ -358,16 +336,16 @@ export default function GeneratedItinerary({
 
     if (isLoading) {
         return (
-            <div className="flex flex-col items-center justify-center py-24 text-center">
-                <div className="relative mb-6">
-                    <div className="w-20 h-20 border-4 border-teal-100 border-t-teal-600 rounded-full animate-spin"></div>
+            <div role="status" className="flex flex-col items-center justify-center py-24 text-center">
+                <div className="relative mb-6 h-20 w-20">
+                    <div className="h-20 w-20 animate-spin rounded-full border-4 border-secondary border-t-button" />
                     <div className="absolute inset-0 flex items-center justify-center">
-                        <MapPinIcon className="w-8 h-8 text-teal-600 animate-pulse" />
+                        <MapPinIcon className="h-8 w-8 animate-pulse text-button" aria-hidden="true" />
                     </div>
                 </div>
-                <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">Sedang Merancang Perjalanan...</h3>
-                <p className="text-gray-500 dark:text-gray-400 max-w-sm">
-                    AI kami sedang memilih destinasi terbaik yang sesuai dengan preferensi Anda.
+                <h3 className="mb-2 text-h4 text-headline">Sedang merancang perjalanan...</h3>
+                <p className="max-w-sm text-paragraph">
+                    AI sedang memilih destinasi terbaik yang sesuai dengan preferensi Anda.
                 </p>
             </div>
         );
@@ -375,12 +353,10 @@ export default function GeneratedItinerary({
 
     if (!days || days.length === 0) {
         return (
-            <div className="text-center py-24 glass-card rounded-3xl border border-white/20">
-                <div className="w-24 h-24 bg-gray-50 dark:bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-6">
-                    <MapPinIcon className="w-12 h-12 text-gray-300 dark:text-gray-600" />
-                </div>
-                <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">Belum Ada Itinerary</h3>
-                <p className="text-gray-500 dark:text-gray-400 mb-6">
+            <div className="rounded-card border border-secondary bg-main px-6 py-20 text-center shadow-sm">
+                <MapPinIcon className="mx-auto mb-4 h-12 w-12 text-paragraph" aria-hidden="true" />
+                <h3 className="mb-2 text-h4 text-headline">Belum ada itinerary</h3>
+                <p className="text-paragraph">
                     Mulai dengan menekan tombol generate untuk melihat rekomendasi perjalanan.
                 </p>
             </div>
@@ -390,46 +366,28 @@ export default function GeneratedItinerary({
     const totalDestinations = days.reduce((sum, d) => sum + d.destinations.length, 0);
 
     return (
-        <div className="space-y-8 animate-fade-in">
-            {/* Header */}
-            <div className="flex items-end justify-between">
+        <div className="space-y-6">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                    <h3 className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
-                        <span className="bg-clip-text text-transparent bg-gradient-to-r from-teal-600 to-blue-600">
-                            Hasil Generate AI
-                        </span>
-                        <span className="px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-600 text-xs font-bold border border-teal-100">
-                            Beta
-                        </span>
-                    </h3>
-                    <p className="text-gray-500 dark:text-gray-400 mt-1">
-                        Ditemukan {totalDestinations} destinasi menarikk untuk {days.length} hari perjalanan Anda
+                    <h2 className="text-h4 text-headline">Hasil rekomendasi AI</h2>
+                    <p className="mt-1 text-sm text-paragraph">
+                        {totalDestinations} destinasi untuk {days.length} hari perjalanan Anda.
                     </p>
                 </div>
-                <button
-                    onClick={onRegenerate}
-                    className="group flex items-center gap-2 px-5 py-2.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-gray-700 dark:text-gray-200 font-medium hover:bg-gray-50 dark:hover:bg-gray-700 transition-all shadow-sm hover:shadow-md hover:border-teal-200"
-                >
-                    <ArrowPathIcon className="w-4 h-4 group-hover:rotate-180 transition-transform duration-500" />
-                    Generate Ulang Semua
-                </button>
+                <Button variant="secondary" onClick={onRegenerate} className="shrink-0">
+                    <ArrowPathIcon className="h-4 w-4" aria-hidden="true" />
+                    Generate ulang semua
+                </Button>
             </div>
 
-            {/* Fallback Notification */}
             {fallbackUsed && fallbackMessage && (
-                <div className="glass-card p-5 rounded-2xl border border-amber-200/50 bg-amber-50/50 flex items-start gap-4">
-                    <div className="p-2 bg-amber-100 text-amber-600 rounded-lg">
-                        <ExclamationTriangleIcon className="w-6 h-6" />
-                    </div>
-                    <div>
-                        <h4 className="font-bold text-amber-900 text-sm">Penyesuaian Otomatis</h4>
-                        <p className="text-sm text-amber-800/80 mt-1 leading-relaxed">{fallbackMessage}</p>
-                    </div>
-                </div>
+                <Alert variant="info">
+                    <p className="font-semibold">Penyesuaian otomatis</p>
+                    <p className="mt-1">{fallbackMessage}</p>
+                </Alert>
             )}
 
-            {/* Days List */}
-            <div className="space-y-6">
+            <div className="space-y-4">
                 {days.map(day => (
                     <DaySection
                         key={day.day}
@@ -446,7 +404,6 @@ export default function GeneratedItinerary({
                 ))}
             </div>
 
-            {/* Destination Detail Panel */}
             {detailDestination && (
                 <DestinationDetailPanel
                     destination={detailDestination}
@@ -455,7 +412,6 @@ export default function GeneratedItinerary({
                 />
             )}
 
-            {/* Replacement Modal */}
             {replaceDestination && (
                 <DestinationReplacementModal
                     destination={replaceDestination}

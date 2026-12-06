@@ -8,15 +8,49 @@
    CUSTOM ANIMATIONS & UTILITIES
    ======================================== */
 
+/* ========================================
+   DESIGN TOKENS (sumber nilai warna semantik)
+   Format: "R G B". Dipakai lewat tailwind.config.js.
+   ======================================== */
+:root {
+    --c-bg: 253 251 247;          /* #fdfbf7 */
+    --c-surface: 255 255 255;     /* #ffffff */
+    --c-headline: 15 23 42;       /* #0f172a, kontras 17:1 di --c-bg */
+    --c-paragraph: 71 85 105;     /* #475569, kontras 7:1 di --c-bg */
+    --c-button: 15 118 110;       /* #0f766e brand teal */
+    --c-button-text: 255 255 255; /* putih di teal: 5.4:1 */
+    --c-secondary: 231 236 242;   /* #e7ecf2 */
+    --c-highlight: 180 83 9;      /* #b45309 emas gelap untuk teks: 5:1 */
+    --c-tertiary: 185 28 28;      /* #b91c1c merah */
+}
+
+.dark {
+    --c-bg: 15 23 42;             /* #0f172a */
+    --c-surface: 30 41 59;        /* #1e293b */
+    --c-headline: 241 245 249;    /* #f1f5f9 */
+    --c-paragraph: 148 163 184;   /* #94a3b8, kontras 5.6:1 di surface */
+    --c-button: 45 212 191;       /* #2dd4bf: teks teal terang di gelap */
+    --c-button-text: 15 23 42;    /* gelap di atas teal terang: 9:1 */
+    --c-secondary: 51 65 85;      /* #334155 */
+    --c-highlight: 251 191 36;    /* #fbbf24 */
+    --c-tertiary: 248 113 113;    /* #f87171 */
+}
+
 @layer base {
     /* Smooth scrolling */
     html {
         scroll-behavior: smooth;
     }
 
+    /* Fokus keyboard selalu terlihat (WCAG 2.4.7) */
+    :focus-visible {
+        outline: 2px solid rgb(var(--c-button));
+        outline-offset: 2px;
+    }
+
     /* Body styling */
     body {
-        @apply bg-background-light dark:bg-background-dark text-paragraph-light dark:text-paragraph-dark transition-colors duration-300 font-sans antialiased;
+        @apply bg-background text-paragraph transition-colors duration-300 font-sans antialiased;
     }
 
     h1, h2, h3, h4, h5, h6 {

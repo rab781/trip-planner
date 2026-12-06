@@ -19,12 +19,57 @@ export default {
                 display: ['Outfit', 'sans-serif'], // Premium display font
             },
 
+            fontSize: {
+                // Skala tipografi dari desain.md (judul): 40 / 32 / 24 / 20
+                'h1': ['2.5rem', { lineHeight: '1.15', letterSpacing: '-0.02em' }],
+                'h2': ['2rem', { lineHeight: '1.2', letterSpacing: '-0.015em' }],
+                'h3': ['1.5rem', { lineHeight: '1.25', letterSpacing: '-0.01em' }],
+                'h4': ['1.25rem', { lineHeight: '1.3', letterSpacing: '-0.005em' }],
+            },
+
+            borderRadius: {
+                'card': '16px',    // kartu
+                'control': '12px', // tombol dan input
+            },
+
             colors: {
-                // Main Backgrounds
+                // Semantic tokens: nilai di-set lewat CSS variable (lihat app.css),
+                // sehingga kelas yang sama berfungsi di mode terang dan gelap.
+                // Format "R G B" + <alpha-value> agar modifier /opacity tetap jalan.
                 background: {
                     light: '#fdfbf7', // Soft Sand
                     dark: '#0f172a',  // Midnight Slate
-                    DEFAULT: '#fdfbf7',
+                    DEFAULT: 'rgb(var(--c-bg) / <alpha-value>)',
+                },
+
+                // Token yang dipakai halaman tetapi belum pernah didefinisikan.
+                // Sebelumnya kelas seperti text-headline tidak menghasilkan style.
+                button: {
+                    DEFAULT: 'rgb(var(--c-button) / <alpha-value>)',      // aksi utama
+                    text: 'rgb(var(--c-button-text) / <alpha-value>)',    // teks di atas tombol
+                },
+                secondary: {
+                    DEFAULT: 'rgb(var(--c-secondary) / <alpha-value>)',   // latar muted, border
+                    dark: '#334155',
+                },
+                highlight: {
+                    DEFAULT: 'rgb(var(--c-highlight) / <alpha-value>)',   // emas: status dan budget
+                },
+                tertiary: {
+                    DEFAULT: 'rgb(var(--c-tertiary) / <alpha-value>)',    // aksi destruktif/keluar
+                },
+                main: 'rgb(var(--c-surface) / <alpha-value>)',
+
+                // Teks utama dan isi (kontras AA di kedua mode)
+                headline: {
+                    DEFAULT: 'rgb(var(--c-headline) / <alpha-value>)',
+                    light: '#0f172a',
+                    dark: '#f1f5f9',
+                },
+                paragraph: {
+                    DEFAULT: 'rgb(var(--c-paragraph) / <alpha-value>)',
+                    light: '#475569',
+                    dark: '#94a3b8',
                 },
 
                 // Semantic Colors
@@ -62,16 +107,6 @@ export default {
                     dark: '#1e293b',
                     card: '#ffffff',
                     'card-dark': '#1e293b',
-                },
-
-                // Text Colors
-                headline: {
-                    light: '#0f172a',
-                    dark: '#f1f5f9',
-                },
-                paragraph: {
-                    light: '#475569',
-                    dark: '#94a3b8',
                 },
             },
 

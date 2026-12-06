@@ -1,10 +1,11 @@
 import { useMemo, useState, useId } from 'react';
-import { ChevronDownIcon, ChevronUpIcon } from '@heroicons/react/24/outline';
+import { ChevronDownIcon } from '@heroicons/react/24/outline';
 
 /**
- * BudgetSummary Component - Sticky sidebar with budget breakdown
+ * BudgetSummary Component - Panel budget dengan rincian per kategori.
  *
- * Inspired by Sygic Travel: pie chart visualization, categorized breakdown
+ * Warna kategori (ungu, biru, hijau, amber) hanya dipakai sebagai kode grafik;
+ * teks dan latar memakai token semantik agar kontras AA di mode terang dan gelap.
  *
  * @param {Object} budget - Budget breakdown object from ItineraryService
  * @param {number} paxCount - Number of travelers
@@ -76,26 +77,26 @@ export default function BudgetSummary({
     const contentId = useId();
 
     return (
-        <div className={`${isSticky ? 'lg:sticky lg:top-4' : ''} ${className}`}>
-            <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <div className={`${isSticky ? 'lg:sticky lg:top-6' : ''} ${className}`}>
+            <div className="overflow-hidden rounded-card border border-secondary bg-main shadow-sm">
                 {/* Header */}
                 <button
+                    type="button"
                     onClick={() => setIsExpanded(!isExpanded)}
                     aria-expanded={isExpanded}
                     aria-controls={contentId}
-                    aria-label={isExpanded ? 'Tutup estimasi budget' : 'Buka estimasi budget'}
-                    className="w-full flex items-center justify-between p-4 bg-button text-button-text focus:outline-none focus:ring-2 focus:ring-button focus:ring-offset-2"
+                    className="flex min-h-[56px] w-full items-center justify-between gap-4 bg-button px-5 py-4 text-left text-button-text transition-colors duration-200 hover:bg-button/90"
                 >
                     <div>
-                        <h3 className="font-semibold text-lg">Estimasi Budget</h3>
-                        <p className="text-button-text/80 text-sm mt-0.5">
+                        <h2 className="text-h4">Estimasi budget</h2>
+                        <p className="mt-0.5 text-sm">
                             {paxCount} orang • {categories.length} kategori
                         </p>
                     </div>
                     <div className="text-right">
-                        <p className="font-bold text-xl">{formatCurrency(total_budget)}</p>
+                        <p className="font-display text-xl font-bold tabular-nums">{formatCurrency(total_budget)}</p>
                         {paxCount > 1 && (
-                            <p className="text-button-text/80 text-xs">
+                            <p className="text-sm">
                                 {formatCurrency(perPersonCost)}/orang
                             </p>
                         )}
@@ -104,9 +105,9 @@ export default function BudgetSummary({
 
                 {/* Collapsible Content */}
                 {isExpanded && (
-                    <div id={contentId} className="p-4 space-y-4" aria-hidden={!isExpanded}>
+                    <div id={contentId} className="space-y-4 p-5">
                         {/* Visual Progress Bar */}
-                        <div className="h-4 rounded-full overflow-hidden flex bg-gray-100">
+                        <div className="flex h-3 overflow-hidden rounded-full bg-secondary" role="img" aria-label="Proporsi budget per kategori">
                             {categories.map((cat, index) => (
                                 <div
                                     key={cat.label}
@@ -121,25 +122,26 @@ export default function BudgetSummary({
                         </div>
 
                         {/* Category Breakdown */}
-                        <div className="space-y-2">
+                        <div className="space-y-1">
                             {categories.map((cat, index) => (
                                 <div
                                     key={cat.label}
-                                    className="flex items-center justify-between py-2 px-3 rounded-lg hover:bg-gray-50 transition-colors"
+                                    className="flex min-h-[40px] items-center justify-between gap-3 rounded-control px-2 py-1.5 transition-colors hover:bg-secondary/40"
                                 >
-                                    <div className="flex items-center gap-3">
+                                    <div className="flex min-w-0 items-center gap-3">
                                         <span
-                                            className="w-3 h-3 rounded-full flex-shrink-0"
+                                            className="h-3 w-3 shrink-0 rounded-full"
                                             style={{ backgroundColor: cat.color }}
+                                            aria-hidden="true"
                                         />
-                                        <span className="text-lg">{cat.icon}</span>
-                                        <span className="text-sm text-gray-700">{cat.label}</span>
+                                        <span className="text-base" aria-hidden="true">{cat.icon}</span>
+                                        <span className="truncate text-sm text-headline">{cat.label}</span>
                                     </div>
-                                    <div className="text-right">
-                                        <p className="font-medium text-gray-900">
+                                    <div className="shrink-0 text-right">
+                                        <p className="font-medium tabular-nums text-headline">
                                             {formatCurrency(cat.amount)}
                                         </p>
-                                        <p className="text-xs text-gray-500">
+                                        <p className="text-xs text-paragraph">
                                             {percentages[index].toFixed(0)}%
                                         </p>
                                     </div>
@@ -147,51 +149,46 @@ export default function BudgetSummary({
                             ))}
                         </div>
 
-                        {/* Divider */}
-                        <hr className="border-gray-100" />
-
                         {/* Fixed vs Variable Costs */}
                         <div className="grid grid-cols-2 gap-3 text-center">
-                            <div className="p-3 bg-secondary rounded-lg">
-                                <p className="text-xs text-button font-medium">Biaya Tetap</p>
-                                <p className="font-semibold text-headline">
+                            <div className="rounded-control bg-secondary p-3">
+                                <p className="text-xs font-semibold text-button">Biaya tetap</p>
+                                <p className="mt-1 font-semibold tabular-nums text-headline">
                                     {formatCurrency(ticket_cost + lodging_cost)}
                                 </p>
-                                <p className="text-xs text-paragraph mt-1">
-                                    Tiket + Penginapan
+                                <p className="mt-1 text-xs text-paragraph">
+                                    Tiket + penginapan
                                 </p>
                             </div>
-                            <div className="p-3 bg-secondary rounded-lg">
-                                <p className="text-xs text-highlight font-medium">Biaya Variable</p>
-                                <p className="font-semibold text-headline">
+                            <div className="rounded-control bg-secondary p-3">
+                                <p className="text-xs font-semibold text-paragraph">Biaya variabel</p>
+                                <p className="mt-1 font-semibold tabular-nums text-headline">
                                     {formatCurrency(transport_cost + estimated_food_cost)}
                                 </p>
-                                <p className="text-xs text-paragraph mt-1">
-                                    Transport + Makan
+                                <p className="mt-1 text-xs text-paragraph">
+                                    Transport + makan
                                 </p>
                             </div>
                         </div>
 
                         {/* Tips */}
-                        <div className="p-3 bg-amber-50 rounded-lg border border-amber-100">
-                            <p className="text-xs text-amber-800">
-                                💡 <strong>Tips:</strong> Biaya transportasi dapat berubah sesuai urutan destinasi.
-                                Coba atur ulang itinerary untuk mengoptimalkan biaya!
-                            </p>
-                        </div>
+                        <p className="rounded-control border border-secondary bg-background p-3 text-xs text-paragraph">
+                            <strong className="text-headline">Tips:</strong> Biaya transportasi dapat berubah sesuai urutan destinasi.
+                            Coba atur ulang itinerary untuk mengoptimalkan biaya.
+                        </p>
                     </div>
                 )}
 
                 {/* Collapsed View */}
                 {!isExpanded && (
-                    <div className="p-3 bg-gray-50 border-t border-gray-100">
-                        <div className="flex items-center justify-center gap-4 text-xs text-gray-500">
+                    <div className="border-t border-secondary bg-background p-3">
+                        <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-paragraph">
                             {categories.slice(0, 3).map(cat => (
-                                <span key={cat.label} className="flex items-center gap-1">
+                                <span key={cat.label} className="flex items-center gap-1 tabular-nums">
                                     {cat.icon} {formatCurrency(cat.amount)}
                                 </span>
                             ))}
-                            <ChevronDownIcon className="w-4 h-4" />
+                            <ChevronDownIcon className="h-4 w-4" aria-hidden="true" />
                         </div>
                     </div>
                 )}

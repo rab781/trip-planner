@@ -2,6 +2,7 @@ import ApplicationLogo from '@/Components/ApplicationLogo';
 import Dropdown from '@/Components/Dropdown';
 import NavLink from '@/Components/NavLink';
 import ResponsiveNavLink from '@/Components/ResponsiveNavLink';
+import Button from '@/Components/UI/Button';
 import { ThemeToggle } from '@/Components/UI/ThemeToggle';
 import { Link, usePage } from '@inertiajs/react';
 import { useState } from 'react';
@@ -12,70 +13,76 @@ export default function AuthenticatedLayout({ header, children }) {
     const [showingNavigationDropdown, setShowingNavigationDropdown] =
         useState(false);
 
-    return (
-        <div className="min-h-screen bg-background dark:bg-background-dark transition-colors duration-300">
-            <nav className="glass sticky top-0 z-50 transition-all duration-300">
-                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                    <div className="flex h-16 justify-between items-center">
-                        <div className="flex items-center">
-                            <div className="flex shrink-0 items-center">
-                                <Link href="/">
-                                    <ApplicationLogo className="block h-10 w-auto fill-current text-brand-700 dark:text-brand-400 hover:scale-105 transition-transform duration-300" />
-                                </Link>
-                            </div>
+    const initial = user.name?.charAt(0).toUpperCase();
 
-                            <div className="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
+    return (
+        <div className="min-h-screen bg-background transition-colors duration-300">
+            <nav className="sticky top-0 z-50 border-b border-secondary bg-main/95 backdrop-blur transition-colors duration-300">
+                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                    <div className="flex h-16 items-center justify-between">
+                        <div className="flex items-center">
+                            <Link
+                                href="/"
+                                className="flex shrink-0 items-center rounded-control"
+                            >
+                                <ApplicationLogo className="block h-9 w-auto fill-current text-button transition-transform duration-300 hover:scale-105" />
+                            </Link>
+
+                            <div className="hidden sm:-my-px sm:ms-10 sm:flex sm:space-x-8">
                                 <NavLink
                                     href={route('dashboard')}
                                     active={route().current('dashboard')}
-                                    className="text-paragraph-light dark:text-paragraph-dark hover:text-brand-600 dark:hover:text-brand-400 font-medium transition-colors"
                                 >
                                     Dashboard
                                 </NavLink>
                             </div>
                         </div>
 
-                        <div className="hidden sm:ms-6 sm:flex sm:items-center gap-4">
-                            {/* Theme Toggle Button */}
-                            <ThemeToggle size="sm" />
+                        <div className="hidden sm:flex sm:items-center sm:gap-3">
+                            <ThemeToggle size="md" />
 
-                            <div className="relative ms-3">
+                            <div className="relative">
                                 <Dropdown>
                                     <Dropdown.Trigger>
-                                        <span className="inline-flex rounded-md">
-                                            <button
-                                                type="button"
-                                                className="inline-flex items-center gap-2 rounded-xl bg-surface-light/50 dark:bg-surface-dark/50 px-4 py-2 text-sm font-medium leading-4 text-headline-light dark:text-headline-dark hover:text-brand-600 dark:hover:text-brand-400 focus:outline-none transition ease-in-out duration-150 border border-transparent hover:border-brand-200"
+                                        <Button
+                                            variant="ghost"
+                                            aria-haspopup="menu"
+                                            className="gap-2.5 px-2 text-headline hover:text-button"
+                                        >
+                                            <span
+                                                aria-hidden="true"
+                                                className="flex h-8 w-8 items-center justify-center rounded-full bg-button text-sm font-semibold text-button-text"
                                             >
+                                                {initial}
+                                            </span>
+                                            <span className="max-w-[10rem] truncate">
                                                 {user.name}
-
-                                                <svg
-                                                    className="-me-0.5 h-4 w-4"
-                                                    xmlns="http://www.w3.org/2000/svg"
-                                                    viewBox="0 0 20 20"
-                                                    fill="currentColor"
-                                                >
-                                                    <path
-                                                        fillRule="evenodd"
-                                                        d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
-                                                        clipRule="evenodd"
-                                                    />
-                                                </svg>
-                                            </button>
-                                        </span>
+                                            </span>
+                                            <svg
+                                                className="h-4 w-4 text-paragraph"
+                                                xmlns="http://www.w3.org/2000/svg"
+                                                viewBox="0 0 20 20"
+                                                fill="currentColor"
+                                                aria-hidden="true"
+                                            >
+                                                <path
+                                                    fillRule="evenodd"
+                                                    d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+                                                    clipRule="evenodd"
+                                                />
+                                            </svg>
+                                        </Button>
                                     </Dropdown.Trigger>
 
                                     <Dropdown.Content>
-                                        <Dropdown.Link
-                                            href={route('profile.edit')}
-                                        >
+                                        <Dropdown.Link href={route('profile.edit')}>
                                             Profile
                                         </Dropdown.Link>
                                         <Dropdown.Link
                                             href={route('logout')}
                                             method="post"
                                             as="button"
-                                            className="text-red-500 hover:text-red-600"
+                                            className="text-tertiary hover:text-tertiary"
                                         >
                                             Log Out
                                         </Dropdown.Link>
@@ -85,22 +92,31 @@ export default function AuthenticatedLayout({ header, children }) {
                         </div>
 
                         <div className="-me-2 flex items-center gap-2 sm:hidden">
-                            {/* Theme Toggle Button (Mobile) */}
-                            <ThemeToggle size="sm" />
+                            <ThemeToggle size="md" />
 
-                            <button
+                            <Button
+                                variant="ghost"
+                                size="md"
+                                aria-label={
+                                    showingNavigationDropdown
+                                        ? 'Tutup menu'
+                                        : 'Buka menu'
+                                }
+                                aria-expanded={showingNavigationDropdown}
+                                aria-controls="mobile-navigation"
                                 onClick={() =>
                                     setShowingNavigationDropdown(
                                         (previousState) => !previousState,
                                     )
                                 }
-                                className="inline-flex items-center justify-center rounded-md p-2 text-gray-400 dark:text-gray-300 transition duration-150 ease-in-out hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-500 dark:hover:text-white focus:bg-gray-100 dark:focus:bg-gray-800 focus:text-gray-500 focus:outline-none"
+                                className="w-10 px-0 text-headline"
                             >
                                 <svg
                                     className="h-6 w-6"
                                     stroke="currentColor"
                                     fill="none"
                                     viewBox="0 0 24 24"
+                                    aria-hidden="true"
                                 >
                                     <path
                                         className={
@@ -125,15 +141,16 @@ export default function AuthenticatedLayout({ header, children }) {
                                         d="M6 18L18 6M6 6l12 12"
                                     />
                                 </svg>
-                            </button>
+                            </Button>
                         </div>
                     </div>
                 </div>
 
                 <div
+                    id="mobile-navigation"
                     className={
                         (showingNavigationDropdown ? 'block' : 'hidden') +
-                        ' sm:hidden glass'
+                        ' border-t border-secondary bg-main sm:hidden'
                     }
                 >
                     <div className="space-y-1 pb-3 pt-2">
@@ -145,13 +162,21 @@ export default function AuthenticatedLayout({ header, children }) {
                         </ResponsiveNavLink>
                     </div>
 
-                    <div className="border-t border-gray-200 dark:border-gray-700 pb-1 pt-4">
-                        <div className="px-4">
-                            <div className="text-base font-medium text-headline-light dark:text-headline-dark">
-                                {user.name}
-                            </div>
-                            <div className="text-sm font-medium text-paragraph-light dark:text-paragraph-dark">
-                                {user.email}
+                    <div className="border-t border-secondary pb-2 pt-4">
+                        <div className="flex items-center gap-3 px-4">
+                            <span
+                                aria-hidden="true"
+                                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-button text-base font-semibold text-button-text"
+                            >
+                                {initial}
+                            </span>
+                            <div className="min-w-0">
+                                <div className="truncate text-base font-medium text-headline">
+                                    {user.name}
+                                </div>
+                                <div className="truncate text-sm text-paragraph">
+                                    {user.email}
+                                </div>
                             </div>
                         </div>
 
@@ -163,6 +188,7 @@ export default function AuthenticatedLayout({ header, children }) {
                                 method="post"
                                 href={route('logout')}
                                 as="button"
+                                className="text-tertiary"
                             >
                                 Log Out
                             </ResponsiveNavLink>
@@ -172,7 +198,7 @@ export default function AuthenticatedLayout({ header, children }) {
             </nav>
 
             {header && (
-                <header className="bg-white dark:bg-gray-800 shadow dark:shadow-gray-900/50 transition-colors duration-300">
+                <header className="border-b border-secondary bg-main transition-colors duration-300">
                     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
                         {header}
                     </div>

@@ -1,3 +1,4 @@
+import Button from '@/Components/UI/Button';
 import { useState } from 'react';
 import { Link, usePage } from '@inertiajs/react';
 
@@ -71,116 +72,126 @@ export default function AdminLayout({ children }) {
     ];
 
     return (
-        <div className="min-h-screen bg-background">
+        <div className="min-h-screen bg-background transition-colors duration-300">
             {/* Mobile sidebar backdrop */}
             {sidebarOpen && (
                 <div
-                    className="fixed inset-0 z-40 bg-headline bg-opacity-75 lg:hidden"
+                    className="fixed inset-0 z-40 bg-slate-900/60 lg:hidden"
                     onClick={() => setSidebarOpen(false)}
                 />
             )}
 
             {/* Sidebar */}
-            <div
-                className={`fixed inset-y-0 left-0 z-50 w-64 bg-white shadow-lg transform transition-transform duration-300 ease-in-out lg:translate-x-0 ${
+            <aside
+                id="admin-sidebar"
+                className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-e border-secondary bg-main transition-transform duration-300 ease-in-out lg:translate-x-0 ${
                     sidebarOpen ? 'translate-x-0' : '-translate-x-full'
                 }`}
             >
-                <div className="flex flex-col h-full">
-                    {/* Logo */}
-                    <div className="flex items-center justify-between h-16 px-4 border-b border-secondary">
-                        <Link href={route('admin.dashboard')} className="flex items-center space-x-2">
-                            <div className="w-8 h-8 bg-gradient-to-br from-button to-highlight rounded-lg flex items-center justify-center">
-                                <span className="text-button-text font-bold text-sm">TP</span>
-                            </div>
-                            <span className="font-bold text-headline">Trip Planner</span>
-                        </Link>
-                        <button
-                            onClick={() => setSidebarOpen(false)}
-                            className="lg:hidden p-2 text-gray-500 hover:text-gray-700"
+                {/* Logo */}
+                <div className="flex h-16 shrink-0 items-center justify-between border-b border-secondary px-4">
+                    <Link
+                        href={route('admin.dashboard')}
+                        className="flex items-center gap-2.5 rounded-control"
+                    >
+                        <span className="flex h-8 w-8 items-center justify-center rounded-control bg-button text-sm font-bold text-button-text">
+                            TP
+                        </span>
+                        <span className="font-display text-base font-semibold text-headline">Trip Planner</span>
+                    </Link>
+                    <Button
+                        variant="ghost"
+                        aria-label="Tutup menu"
+                        onClick={() => setSidebarOpen(false)}
+                        className="w-10 px-0 text-paragraph hover:text-headline lg:hidden"
+                    >
+                        <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </Button>
+                </div>
+
+                {/* Navigation */}
+                <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
+                    {navigation.map((item) => (
+                        <Link
+                            key={item.name}
+                            href={item.href}
+                            aria-current={item.current ? 'page' : undefined}
+                            className={`flex h-10 items-center rounded-control px-3 text-sm font-medium transition-colors duration-200 ${
+                                item.current
+                                    ? 'bg-secondary text-button'
+                                    : 'text-paragraph hover:bg-secondary/60 hover:text-headline'
+                            }`}
                         >
-                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                            </svg>
-                        </button>
+                            <span className={item.current ? 'text-button' : 'text-paragraph'} aria-hidden="true">
+                                {item.icon}
+                            </span>
+                            <span className="ms-3">{item.name}</span>
+                        </Link>
+                    ))}
+                </nav>
+
+                {/* User Info */}
+                <div className="shrink-0 border-t border-secondary p-4">
+                    <div className="flex items-center gap-3">
+                        <span
+                            aria-hidden="true"
+                            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-button text-sm font-semibold text-button-text"
+                        >
+                            {auth?.user?.name?.charAt(0).toUpperCase()}
+                        </span>
+                        <div className="min-w-0 flex-1">
+                            <p className="truncate text-sm font-medium text-headline">
+                                {auth?.user?.name}
+                            </p>
+                            <p className="truncate text-xs text-paragraph">
+                                {auth?.user?.email}
+                            </p>
+                        </div>
                     </div>
-
-                    {/* Navigation */}
-                    <nav className="flex-1 px-4 py-4 space-y-1 overflow-y-auto">
-                        {navigation.map((item) => (
-                            <Link
-                                key={item.name}
-                                href={item.href}
-                                className={`flex items-center px-3 py-2 rounded-lg text-sm font-medium transition ${
-                                    item.current
-                                        ? 'bg-secondary text-button'
-                                        : 'text-paragraph hover:bg-secondary/50 hover:text-headline'
-                                }`}
-                            >
-                                <span className={item.current ? 'text-button' : 'text-paragraph/60'}>
-                                    {item.icon}
-                                </span>
-                                <span className="ml-3">{item.name}</span>
-                            </Link>
-                        ))}
-                    </nav>
-
-                    {/* User Info */}
-                    <div className="p-4 border-t border-secondary">
-                        <div className="flex items-center space-x-3">
-                            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-button to-highlight flex items-center justify-center text-button-text font-medium">
-                                {auth?.user?.name?.charAt(0).toUpperCase()}
-                            </div>
-                            <div className="flex-1 min-w-0">
-                                <p className="text-sm font-medium text-headline truncate">
-                                    {auth?.user?.name}
-                                </p>
-                                <p className="text-xs text-paragraph truncate">
-                                    {auth?.user?.email}
-                                </p>
-                            </div>
-                        </div>
-                        <div className="mt-3 flex space-x-2">
-                            <Link
-                                href={route('dashboard')}
-                                className="flex-1 px-3 py-2 text-xs text-center text-paragraph bg-secondary rounded-lg hover:bg-secondary/70 transition"
-                            >
-                                User Dashboard
-                            </Link>
-                            <Link
-                                href={route('admin.logout')}
-                                method="post"
-                                as="button"
-                                className="flex-1 px-3 py-2 text-xs text-center text-tertiary bg-tertiary/10 rounded-lg hover:bg-tertiary/20 transition"
-                            >
-                                Logout
-                            </Link>
-                        </div>
+                    <div className="mt-3 flex gap-2">
+                        <Link
+                            href={route('dashboard')}
+                            className="inline-flex h-10 flex-1 items-center justify-center rounded-control border border-secondary bg-main px-3 text-xs font-semibold text-headline transition-colors hover:bg-secondary/60"
+                        >
+                            User Dashboard
+                        </Link>
+                        <Link
+                            href={route('admin.logout')}
+                            method="post"
+                            as="button"
+                            className="inline-flex h-10 flex-1 items-center justify-center rounded-control bg-tertiary/10 px-3 text-xs font-semibold text-tertiary transition-colors hover:bg-tertiary/20"
+                        >
+                            Logout
+                        </Link>
                     </div>
                 </div>
-            </div>
+            </aside>
 
             {/* Main Content */}
-            <div className="lg:pl-64">
-                {/* Top Bar */}
-                <div className="sticky top-0 z-30 flex items-center h-16 px-4 bg-main border-b border-secondary lg:px-8">
-                    <button
+            <div className="lg:ps-64">
+                {/* Top Bar: tinggi dan gaya sama dengan navigasi utama (h-16, border-secondary) */}
+                <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-secondary bg-main/95 px-4 backdrop-blur lg:px-8">
+                    <Button
+                        variant="ghost"
+                        aria-label="Buka menu"
+                        aria-expanded={sidebarOpen}
+                        aria-controls="admin-sidebar"
                         onClick={() => setSidebarOpen(true)}
-                        className="p-2 text-paragraph hover:text-headline lg:hidden"
+                        className="w-10 px-0 text-paragraph hover:text-headline lg:hidden"
                     >
-                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
                         </svg>
-                    </button>
-                    <div className="flex-1 lg:ml-0 ml-4">
+                    </Button>
+                    <div className="flex-1">
                         <h1 className="text-lg font-semibold text-headline">Admin Panel</h1>
                     </div>
-                    <div className="hidden sm:flex items-center space-x-4">
-                        <span className="px-2 py-1 text-xs font-medium bg-secondary text-button rounded-full">
-                            Admin
-                        </span>
-                    </div>
-                </div>
+                    <span className="hidden rounded-full bg-secondary px-2.5 py-1 text-xs font-medium text-button sm:inline-flex">
+                        Admin
+                    </span>
+                </header>
 
                 {/* Page Content */}
                 <main className="p-4 lg:p-8">

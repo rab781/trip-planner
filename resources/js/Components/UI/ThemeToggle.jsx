@@ -31,12 +31,9 @@ export function ThemeToggle({ className = '', size = 'md', showLabel = false }) 
                 className={`
                     ${sizes[size]}
                     relative rounded-full
-                    bg-gray-100 dark:bg-gray-800
-                    hover:bg-gray-200 dark:hover:bg-gray-700
-                    border border-gray-200 dark:border-gray-600
+                    bg-secondary/60 hover:bg-secondary
+                    border border-secondary
                     transition-all duration-300 ease-out
-                    focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2
-                    dark:focus:ring-offset-gray-900
                     overflow-hidden
                     group
                 `}

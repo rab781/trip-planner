@@ -1,8 +1,9 @@
 /**
  * TicketSelector - checkbox list of a destination's ticket variants.
  *
- * Used on the Create page (inside each generated destination card) and on the
+ * Used on the Create page (inside each stop of the day timeline) and on the
  * Edit page (one block per destination of the active day).
+ * Each row is at least 40 px tall so it can be tapped comfortably.
  */
 export default function TicketSelector({
     ticketVariants = [],
@@ -23,30 +24,30 @@ export default function TicketSelector({
 
     return (
         <fieldset className={className}>
-            <legend className="text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1">
+            <legend className="mb-1 text-xs font-semibold uppercase tracking-wider text-paragraph">
                 Tiket
             </legend>
             <div className="space-y-1">
                 {ticketVariants.map((ticket) => (
                     <label
                         key={ticket.id}
-                        className="flex items-center justify-between gap-3 text-xs text-gray-700 dark:text-gray-300 cursor-pointer"
+                        className="flex min-h-10 cursor-pointer items-center justify-between gap-3 rounded-control px-2 text-sm text-headline hover:bg-secondary/40"
                     >
-                        <span className="flex items-center gap-2 min-w-0">
+                        <span className="flex min-w-0 items-center gap-3">
                             <input
                                 type="checkbox"
                                 checked={selectedIds.includes(ticket.id)}
                                 onChange={() => toggle(ticket.id)}
-                                className="rounded border-gray-300 dark:border-gray-600 text-teal-600 focus:ring-teal-500"
+                                className="h-5 w-5 shrink-0 rounded accent-button"
                             />
                             <span className="truncate">{ticket.name}</span>
                             {ticket.is_mandatory && (
-                                <span className="px-1.5 py-0.5 rounded-md bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 text-[10px] font-bold">
+                                <span className="shrink-0 rounded-md bg-highlight/10 px-1.5 py-0.5 text-xs font-semibold text-highlight">
                                     Wajib
                                 </span>
                             )}
                         </span>
-                        <span className="font-semibold text-teal-600 dark:text-teal-400 flex-shrink-0">
+                        <span className="shrink-0 font-semibold tabular-nums text-button">
                             Rp {Number(ticket.price || 0).toLocaleString('id-ID')}
                         </span>
                     </label>
