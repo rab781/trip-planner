@@ -1,5 +1,5 @@
 import { Head, Link, useForm } from '@inertiajs/react';
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useCallback } from 'react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import MapWithSidebar from '@/Components/Map/MapWithSidebar';
 import DraggableList from '@/Components/Itinerary/DraggableList';
@@ -81,11 +81,6 @@ export default function Edit({
     // Item counts per day
     const itemCounts = Object.fromEntries(
         Object.entries(items).map(([day, dayItems]) => [day, dayItems.length])
-    );
-
-    const dayTotal = useMemo(
-        () => currentDayItems.reduce((sum, item) => sum + Number(item.destination?.min_ticket_price || 0), 0),
-        [currentDayItems]
     );
 
     // Handle reorder
@@ -367,7 +362,6 @@ export default function Edit({
                                     <h2 className="text-h4 text-headline">Daftar destinasi</h2>
                                     <p className="text-sm text-paragraph">
                                         Kelola destinasi untuk <span className="font-semibold text-button">Hari {activeDay}</span>
-                                        {currentDayItems.length > 0 && <> · tiket {`Rp ${dayTotal.toLocaleString('id-ID')}`}</>}
                                     </p>
                                 </div>
                                 <Button
