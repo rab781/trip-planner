@@ -1,5 +1,5 @@
 import { Head, useForm, router } from '@inertiajs/react';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useId } from 'react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import GeneratedItinerary from '@/Components/Itinerary/GeneratedItinerary';
 import { selectedTicketIds } from '@/Components/Itinerary/ticketSelection';
@@ -109,6 +109,8 @@ export default function Create({ cities = [], zones = [], categories = [], desti
     const [fallbackMessage, setFallbackMessage] = useState('');
     const [generationError, setGenerationError] = useState(null);
     const [saveError, setSaveError] = useState(null);
+    const [budgetOpen, setBudgetOpen] = useState(false);
+    const budgetPanelId = useId();
 
     const { data, setData, reset } = useForm({
         city_id: cities[0]?.id || '',
@@ -601,11 +603,36 @@ export default function Create({ cities = [], zones = [], categories = [], desti
                                 />
                             </div>
 
-                            <aside className="space-y-4" aria-label="Estimasi biaya">
-                                <CompleteBudgetSummary
-                                    budget={completeBudget}
-                                    paxCount={data.total_pax_count}
-                                />
+                            {/* Budget: always visible from lg; on smaller screens it opens on demand */}
+                            <aside className="lg:sticky lg:top-6 lg:self-start" aria-label="Estimasi biaya">
+                                <Button
+                                    variant="secondary"
+                                    onClick={() => setBudgetOpen(open => !open)}
+                                    aria-expanded={budgetOpen}
+                                    aria-controls={budgetPanelId}
+                                    className="w-full lg:hidden"
+                                >
+                                    {budgetOpen ? 'Sembunyikan estimasi biaya' : 'Tampilkan estimasi biaya'}
+                                </Button>
+                                <div
+                                    id={budgetPanelId}
+                                    className={`mt-4 space-y-4 lg:mt-0 lg:block ${budgetOpen ? 'block' : 'hidden'}`}
+                                >
+                                    <CompleteBudgetSummary
+                                        budget={completeBudget}
+                                        paxCount={data.total_pax_count}
+                                        isSticky={false}
+                                    />
+                                    <div className="rounded-card border border-brand-200 bg-brand-50 p-4 text-sm text-brand-800 dark:border-brand-800 dark:bg-brand-950/40 dark:text-brand-200">
+                                        <p className="mb-1 flex items-center gap-2 font-semibold">
+                                            <SparklesIcon className="h-4 w-4" aria-hidden="true" />
+                                            Tips
+                                        </p>
+                                        <p>
+                                            Seret destinasi untuk mengubah urutan antar hari, atau tekan "Generate ulang hari ini" jika ingin variasi lain.
+                                        </p>
+                                    </div>
+                                </div>
                             </aside>
                         </div>
 
