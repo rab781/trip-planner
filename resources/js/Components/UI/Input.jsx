@@ -2,16 +2,16 @@ import { forwardRef, useId } from 'react';
 
 /**
  * Input: label di atas, pesan error di bawah, ikon opsional di kiri.
- * Border input memakai slate-500 (3:1 atau lebih di kedua mode, WCAG 1.4.11).
+ * Border input memakai token paragraph (terang 7:1, gelap 5.6:1 di surface, WCAG 1.4.11).
+ * Ring fokus memakai warna penuh button agar lolos 3:1 di kedua mode.
  */
 export const fieldBase =
     'block w-full h-11 rounded-control bg-main text-headline text-sm ' +
     'placeholder:text-paragraph/70 transition-colors duration-200 ' +
     'disabled:cursor-not-allowed disabled:opacity-50 ' +
-    'focus:border-button focus:ring-2 focus:ring-button/40 focus:outline-none';
+    'focus:border-button focus:ring-2 focus:ring-button focus:outline-none';
 
-export const fieldBorder =
-    'border-slate-500 dark:border-slate-400 hover:border-headline/60';
+export const fieldBorder = 'border-paragraph hover:border-headline/60';
 
 export const fieldError = 'border-tertiary focus:border-tertiary focus:ring-tertiary/30';
 
