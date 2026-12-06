@@ -677,7 +677,7 @@ export default function Create({ cities = [], zones = [], categories = [], desti
                                 <dl className="grid grid-cols-2 gap-x-6 gap-y-4 rounded-control border border-secondary p-5 text-left text-sm">
                                     <dt className="text-paragraph">Total estimasi biaya</dt>
                                     <dd className="text-right font-semibold tabular-nums text-headline">
-                                        Rp {(completeBudget.total_estimated_cost || 0).toLocaleString('id-ID')}
+                                        Rp {(completeBudget.grand_total?.min || 0).toLocaleString('id-ID')}
                                     </dd>
                                     <dt className="text-paragraph">Total destinasi</dt>
                                     <dd className="text-right font-semibold tabular-nums text-headline">
