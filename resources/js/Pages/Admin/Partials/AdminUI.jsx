@@ -186,7 +186,7 @@ export function Badge({ tone = 'neutral', children }) {
 }
 
 /* ---------- Tabel: satu gaya untuk semua daftar admin ---------- */
-export function DataTable({ label, children }) {
+export function DataTable({ label, children, footer }) {
     return (
         <Card className="overflow-hidden">
             {/* Tabel digulir horizontal di layar sempit, halaman tidak ikut melebar */}
@@ -195,6 +195,7 @@ export function DataTable({ label, children }) {
                     {children}
                 </table>
             </div>
+            {footer}
         </Card>
     );
 }
