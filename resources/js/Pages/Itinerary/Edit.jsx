@@ -61,8 +61,9 @@ export default function Edit({
         city_id: itinerary.city_id,
         title: itinerary.title,
         description: itinerary.description || '',
-        start_date: itinerary.start_date,
-        end_date: itinerary.end_date,
+        // Date inputs only accept YYYY-MM-DD; the server sends "YYYY-MM-DD 00:00:00"
+        start_date: String(itinerary.start_date ?? '').slice(0, 10),
+        end_date: String(itinerary.end_date ?? '').slice(0, 10),
         total_pax_count: itinerary.total_pax_count,
         transportation_preference: itinerary.transportation_preference,
     });
