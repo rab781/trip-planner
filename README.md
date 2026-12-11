@@ -120,6 +120,14 @@ curl -X POST http://localhost:8000/api/itineraries/generate \
 
 *Note: Outbound calls to Chutes AI verify TLS certificates (`CURLOPT_SSL_VERIFYPEER` is `true` in the streaming endpoint). Do not disable certificate verification in production.*
 
+## Documentation
+
+We use the Divio documentation framework. Find detailed guides in the `docs/` directory:
+- [Tutorial: Creating your first itinerary](docs/tutorial.md)
+- [How-to: Generate itineraries with AI](docs/how-to.md)
+- [Reference: API details](docs/reference.md)
+- [Explanation: Nearest-neighbor routing algorithm](docs/explanation.md)
+
 ## API Reference
 
 The application exposes RESTful endpoints under `/api`. Public endpoints do not require authentication; protected endpoints require a Sanctum Bearer token. The complete and authoritative specification is [openapi.yml](./openapi.yml).
