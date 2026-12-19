@@ -55,13 +55,15 @@ export default function Edit({
     const [showDestinationPicker, setShowDestinationPicker] = useState(false);
     const [saveError, setSaveError] = useState(null);
     const [basicInfoNotice, setBasicInfoNotice] = useState(null);
+    const [isSavingBasicInfo, setIsSavingBasicInfo] = useState(false);
 
-    const { data, setData, processing, errors } = useForm({
+    const { data, setData } = useForm({
         city_id: itinerary.city_id,
         title: itinerary.title,
         description: itinerary.description || '',
-        start_date: itinerary.start_date,
-        end_date: itinerary.end_date,
+        // Date inputs only accept YYYY-MM-DD; the server sends "YYYY-MM-DD 00:00:00"
+        start_date: String(itinerary.start_date ?? '').slice(0, 10),
+        end_date: String(itinerary.end_date ?? '').slice(0, 10),
         total_pax_count: itinerary.total_pax_count,
         transportation_preference: itinerary.transportation_preference,
     });
@@ -177,9 +179,45 @@ export default function Edit({
         }
     }, [activeDay, allSelectedIds, currentDayItems.length]);
 
-    // Basic info form: no API call is wired to it yet (see report)
+    // Save basic info (title, dates, pax, transport) via PUT /api/itineraries/{id}
     const handleSaveBasicInfo = async () => {
-        setBasicInfoNotice('Info dasar tersimpan!');
+        setBasicInfoNotice(null);
+        setSaveError(null);
+        setIsSavingBasicInfo(true);
+
+        try {
+            const response = await fetch(`/api/itineraries/${itinerary.id}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
+                },
+                credentials: 'same-origin',
+                body: JSON.stringify({
+                    title: data.title,
+                    description: data.description,
+                    start_date: data.start_date,
+                    end_date: data.end_date,
+                    total_pax_count: data.total_pax_count,
+                    transportation_preference: data.transportation_preference,
+                }),
+            });
+
+            const result = await response.json().catch(() => ({}));
+
+            if (response.ok) {
+                setBasicInfoNotice('Info dasar tersimpan!');
+            } else {
+                const firstFieldError = result.errors ? Object.values(result.errors)[0]?.[0] : null;
+                setSaveError(firstFieldError || result.message || 'Gagal menyimpan info dasar');
+            }
+        } catch (error) {
+            console.error('Error saving basic info:', error);
+            setSaveError('Terjadi kesalahan saat menyimpan info dasar');
+        } finally {
+            setIsSavingBasicInfo(false);
+        }
     };
 
     // Save items and navigate to show page
@@ -326,8 +364,8 @@ export default function Edit({
                         </div>
                     </CardBody>
                     <CardFooter className="justify-end">
-                        <Button variant="secondary" onClick={handleSaveBasicInfo} disabled={processing}>
-                            {processing ? 'Menyimpan...' : 'Simpan perubahan'}
+                        <Button variant="secondary" onClick={handleSaveBasicInfo} disabled={isSavingBasicInfo}>
+                            {isSavingBasicInfo ? 'Menyimpan...' : 'Simpan perubahan'}
                         </Button>
                     </CardFooter>
                 </Card>
