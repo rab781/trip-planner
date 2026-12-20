@@ -53,6 +53,8 @@ class ItineraryController extends Controller
             'days.*.destinations.*.id' => 'required_with:days|exists:destinations,id',
             'days.*.destinations.*.ticket_variant_ids' => 'nullable|array',
             'days.*.destinations.*.ticket_variant_ids.*' => 'integer',
+            'days.*.destinations.*.ticket_quantities' => 'nullable|array',
+            'days.*.destinations.*.ticket_quantities.*' => 'integer|min:1|max:999',
         ]);
 
         // Ticket variants must belong to the destination they are selected for
@@ -84,6 +86,7 @@ class ItineraryController extends Controller
             $itinerary = DB::transaction(function () use ($validated, $totalDays, $itineraryService) {
                 // Selected ticket variants keyed by "{day}-{sequence}", saved after the items exist
                 $ticketSelections = [];
+                $ticketQuantities = [];
 
                 // Create the itinerary
                 $itinerary = Itinerary::create([
@@ -159,6 +162,7 @@ class ItineraryController extends Controller
 
                             if (is_array($destData) && !empty($destData['ticket_variant_ids'])) {
                                 $ticketSelections[$dayNumber . '-' . $sequence] = $destData['ticket_variant_ids'];
+                                $ticketQuantities[$dayNumber . '-' . $sequence] = $destData['ticket_quantities'] ?? [];
                             }
 
                             $prevDestination = $destination;
@@ -225,7 +229,7 @@ class ItineraryController extends Controller
                     ItineraryItem::insert($itemsToInsert);
                 }
 
-                $itineraryService->storeTicketSelections($itinerary, $ticketSelections);
+                $itineraryService->storeTicketSelections($itinerary, $ticketSelections, $ticketQuantities);
 
                 return $itinerary;
             });
@@ -435,6 +439,8 @@ class ItineraryController extends Controller
             'items.*.sequence_order' => 'required|integer|min:1',
             'items.*.ticket_variant_ids' => 'nullable|array',
             'items.*.ticket_variant_ids.*' => 'integer',
+            'items.*.ticket_quantities' => 'nullable|array',
+            'items.*.ticket_quantities.*' => 'integer|min:1|max:999',
         ]);
 
         // Ticket variants must belong to the destination they are selected for
@@ -461,6 +467,7 @@ class ItineraryController extends Controller
                 $itinerary->itineraryItems()->delete();
 
                 $ticketSelections = [];
+                $ticketQuantities = [];
 
                 // Pre-fetch all destinations to avoid N+1 query problem
                 $allDestIds = collect($validated['items'])->pluck('destination_id')->unique()->toArray();
@@ -510,6 +517,7 @@ class ItineraryController extends Controller
 
                         if (!empty($itemData['ticket_variant_ids'])) {
                             $ticketSelections[$dayNumber . '-' . $sequence] = $itemData['ticket_variant_ids'];
+                            $ticketQuantities[$dayNumber . '-' . $sequence] = $itemData['ticket_quantities'] ?? [];
                         }
 
                         $prevDestination = $destination;
@@ -521,7 +529,7 @@ class ItineraryController extends Controller
                     ItineraryItem::insert($itemsToInsert);
                 }
 
-                $itineraryService->storeTicketSelections($itinerary, $ticketSelections);
+                $itineraryService->storeTicketSelections($itinerary, $ticketSelections, $ticketQuantities);
             });
 
             // Reload with items

@@ -26,7 +26,7 @@ const formatRupiah = (amount) => `Rp ${Number(amount || 0).toLocaleString('id-ID
  * One stop on the day's timeline. The li is the sortable node, so the dot
  * on the timeline line moves together with the card while dragging.
  */
-function SortableStop({ destination, index, onViewDetail, onReplace, onRemove, onTicketsChange }) {
+function SortableStop({ destination, index, totalPax, onViewDetail, onReplace, onRemove, onTicketsChange, onQuantityChange }) {
     const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
         id: destination.id,
     });
@@ -112,6 +112,9 @@ function SortableStop({ destination, index, onViewDetail, onReplace, onRemove, o
                             ticketVariants={destination.ticket_variants ?? []}
                             selectedIds={selectedTicketIds(destination)}
                             onChange={(ids) => onTicketsChange(destination, ids)}
+                            quantities={destination.ticket_quantities}
+                            defaultQuantity={totalPax}
+                            onQuantityChange={(ticketId, quantity) => onQuantityChange(destination, ticketId, quantity)}
                             className="mt-4"
                         />
 
@@ -153,6 +156,8 @@ function DaySection({
     onRemove,
     onReorder,
     onTicketsChange,
+    onQuantityChange,
+    totalPax,
 }) {
     const contentId = useId();
     const headingId = useId();
@@ -236,6 +241,8 @@ function DaySection({
                                         onReplace={onReplace}
                                         onRemove={onRemove}
                                         onTicketsChange={onTicketsChange}
+                                        onQuantityChange={onQuantityChange}
+                                        totalPax={totalPax}
                                     />
                                 ))}
                             </ol>
@@ -269,6 +276,7 @@ export default function GeneratedItinerary({
     onRegenerate,
     onRegenerateDay,
     isLoading = false,
+    totalPax = 1,
 }) {
     const [expandedDays, setExpandedDays] = useState(() => days.map(d => d.day));
     const [detailDestination, setDetailDestination] = useState(null);
@@ -314,6 +322,22 @@ export default function GeneratedItinerary({
                     ...day,
                     destinations: day.destinations.map(d =>
                         d.id === destination.id ? { ...d, ticket_variant_ids: ticketIds } : d
+                    ),
+                }
+                : day
+        );
+        onDaysChange(newDays);
+    };
+
+    const handleQuantityChange = (dayNum, destination, ticketId, quantity) => {
+        const newDays = days.map(day =>
+            day.day === dayNum
+                ? {
+                    ...day,
+                    destinations: day.destinations.map(d =>
+                        d.id === destination.id
+                            ? { ...d, ticket_quantities: { ...d.ticket_quantities, [ticketId]: quantity } }
+                            : d
                     ),
                 }
                 : day
@@ -400,6 +424,8 @@ export default function GeneratedItinerary({
                         onRemove={handleRemove}
                         onReorder={handleReorder}
                         onTicketsChange={(destination, ticketIds) => handleTicketsChange(day.day, destination, ticketIds)}
+                        onQuantityChange={(destination, ticketId, quantity) => handleQuantityChange(day.day, destination, ticketId, quantity)}
+                        totalPax={totalPax}
                     />
                 ))}
             </div>

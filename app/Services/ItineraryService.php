@@ -284,12 +284,14 @@ class ItineraryService
     /**
      * Save ticket selections for items that were just inserted.
      * Each selection is one row in itinerary_item_details with
-     * quantity = total pax and sub_total = price x quantity.
+     * sub_total = price x quantity. A variant without an explicit quantity is
+     * counted once per traveller (quantity = total pax).
      *
      * @param Itinerary $itinerary
      * @param array $selectionsByItem Keyed by "{day_number}-{sequence_order}" => ticket variant ids
+     * @param array $quantitiesByItem Same keys => [ticket variant id => quantity]
      */
-    public function storeTicketSelections(Itinerary $itinerary, array $selectionsByItem): void
+    public function storeTicketSelections(Itinerary $itinerary, array $selectionsByItem, array $quantitiesByItem = []): void
     {
         $selectionsByItem = array_filter($selectionsByItem, fn($ids) => !empty($ids));
         if (empty($selectionsByItem)) {
@@ -304,7 +306,7 @@ class ItineraryService
             ->get()
             ->keyBy('id');
 
-        $quantity = (int) $itinerary->total_pax_count;
+        $totalPax = (int) $itinerary->total_pax_count;
         $rows = [];
 
         foreach ($selectionsByItem as $key => $variantIds) {
@@ -318,6 +320,8 @@ class ItineraryService
                 if (!$variant) {
                     continue;
                 }
+
+                $quantity = (int) ($quantitiesByItem[$key][$variantId] ?? $totalPax);
 
                 $rows[] = [
                     'itinerary_item_id' => $item->id,
