@@ -10,7 +10,7 @@ import { PlusIcon, MapPinIcon, CalendarDaysIcon, TruckIcon, UsersIcon, TrashIcon
 const linkButton =
     'inline-flex h-10 items-center justify-center gap-2 rounded-control bg-button px-4 text-sm font-semibold text-button-text transition-colors duration-200 hover:bg-button/90 active:bg-button/80';
 const linkButtonLg =
-    'inline-flex h-12 items-center justify-center gap-2 rounded-control bg-button px-6 text-base font-semibold text-button-text transition-colors duration-200 hover:bg-button/90 active:bg-button/80';
+    'inline-flex h-12 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-control bg-button px-6 text-base font-semibold text-button-text transition-colors duration-200 hover:bg-button/90 active:bg-button/80';
 
 /**
  * Itinerary Index: grid kartu rencana dengan total budget dan aksi hapus.

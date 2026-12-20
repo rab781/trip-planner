@@ -62,8 +62,8 @@ export default function DayTabs({
                         <button
                             key={dayNumber}
                             onClick={() => onDayChange && onDayChange(dayNumber)}
-                            className={`flex-shrink-0 snap-start px-5 py-3 rounded-2xl font-medium text-sm transition-all duration-300 relative overflow-hidden group/tab ${isActive
-                                    ? 'bg-gradient-to-br from-teal-500 to-emerald-600 text-white shadow-lg shadow-teal-500/30 scale-105'
+                            className={`flex-shrink-0 snap-start min-h-[44px] px-5 py-3 rounded-2xl font-medium text-sm transition-all duration-300 relative overflow-hidden group/tab focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 ${isActive
+                                    ? 'bg-gradient-to-br from-teal-700 to-emerald-700 text-white shadow-lg shadow-teal-700/30 scale-105'
                                     : 'glass-card border-transparent hover:border-teal-200/50 hover:bg-white/60 dark:hover:bg-gray-800/60 text-gray-600 dark:text-gray-300'
                                 }`}
                         >
@@ -88,7 +88,7 @@ export default function DayTabs({
                 {/* Add Day Button */}
                 <button
                     onClick={() => onDayChange && onDayChange(days.length + 1)}
-                    className="flex-shrink-0 snap-start px-5 py-3 rounded-2xl border-2 border-dashed border-gray-300 dark:border-gray-600 text-gray-400 hover:border-teal-400 hover:text-teal-600 hover:bg-teal-50 dark:hover:bg-teal-900/20 transition-all flex flex-col items-center justify-center min-w-[100px]"
+                    className="flex-shrink-0 snap-start min-h-[44px] px-5 py-3 rounded-2xl border-2 border-dashed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 border-gray-300 dark:border-gray-600 text-gray-400 hover:border-teal-400 hover:text-teal-600 hover:bg-teal-50 dark:hover:bg-teal-900/20 transition-all flex flex-col items-center justify-center min-w-[100px]"
                 >
                     <span className="text-xl leading-none mb-1">+</span>
                     <span className="text-xs font-bold">Tambah</span>

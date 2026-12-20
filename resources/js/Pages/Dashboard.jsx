@@ -17,7 +17,7 @@ import {
 const linkButton =
     'inline-flex h-10 items-center justify-center gap-2 rounded-control bg-button px-4 text-sm font-semibold text-button-text transition-colors duration-200 hover:bg-button/90 active:bg-button/80';
 const linkButtonLg =
-    'inline-flex h-12 items-center justify-center gap-2 rounded-control bg-button px-6 text-base font-semibold text-button-text transition-colors duration-200 hover:bg-button/90 active:bg-button/80';
+    'inline-flex h-12 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-control bg-button px-6 text-base font-semibold text-button-text transition-colors duration-200 hover:bg-button/90 active:bg-button/80';
 const linkGhost =
     'inline-flex h-10 items-center gap-1.5 rounded-control px-3 text-sm font-semibold text-button transition-colors hover:bg-secondary/60 hover:text-headline';
 
