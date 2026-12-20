@@ -56,6 +56,7 @@ export default function Show({ itinerary, itemsByDay = {}, budget = {} }) {
     const [isSaving, setIsSaving] = useState(false);
     const [mobileView, setMobileView] = useState('list'); // 'map' | 'list'
     const [actionError, setActionError] = useState(null);
+    const [shareNotice, setShareNotice] = useState(null);
     // Items with a delete request in flight; a second click must not send another DELETE
     const removingIds = useRef(new Set());
 
@@ -86,6 +87,32 @@ export default function Show({ itinerary, itemsByDay = {}, budget = {} }) {
         return Math.ceil((new Date(end) - new Date(start)) / (1000 * 60 * 60 * 24)) + 1;
     };
     const dayCount = getDaysDiff(itinerary.start_date, itinerary.end_date);
+
+    // Itineraries are private, so the copied text carries the plan itself;
+    // the link only opens for the owner.
+    const handleShare = async () => {
+        const dayLines = Object.keys(items)
+            .map(Number)
+            .sort((a, b) => a - b)
+            .filter(day => items[day].length > 0)
+            .map(day => `Hari ${day}: ${items[day].map(item => item.destination.name).join(', ')}`);
+
+        const text = [
+            itinerary.title,
+            `${formatDate(itinerary.start_date)} – ${formatDate(itinerary.end_date)} • ${itinerary.total_pax_count} orang`,
+            '',
+            ...dayLines,
+            '',
+            `Buka di akun saya: ${window.location.href}`,
+        ].join('\n');
+
+        try {
+            await navigator.clipboard.writeText(text);
+            setShareNotice({ variant: 'success', text: 'Ringkasan rencana disalin. Tempel di chat untuk membagikannya.' });
+        } catch {
+            setShareNotice({ variant: 'error', text: 'Tidak bisa menyalin. Browser menolak akses clipboard.' });
+        }
+    };
 
     // Handle reorder
     const handleReorder = useCallback(async (reorderedItems) => {
@@ -230,7 +257,7 @@ export default function Show({ itinerary, itemsByDay = {}, budget = {} }) {
                     <PencilIcon className="h-4 w-4" aria-hidden="true" />
                     Edit rencana
                 </Link>
-                <Button variant="secondary">
+                <Button variant="secondary" onClick={handleShare}>
                     <ShareIcon className="h-4 w-4" aria-hidden="true" />
                     Share
                 </Button>
@@ -243,6 +270,8 @@ export default function Show({ itinerary, itemsByDay = {}, budget = {} }) {
             <Head title={itinerary.title} />
 
             <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+                {shareNotice && <Alert variant={shareNotice.variant}>{shareNotice.text}</Alert>}
+
                 {/* Hari dan tampilan (peta/daftar) pada layar kecil */}
                 <DayTabs
                     days={days}
@@ -290,7 +319,7 @@ export default function Show({ itinerary, itemsByDay = {}, budget = {} }) {
                     <div className={`min-w-0 ${mobileView === 'list' ? 'block' : 'hidden'} space-y-6 lg:block`}>
                         <Card>
                             <CardHeader>
-                                <h2 className="text-h4 text-headline">Rurutan perjalanan</h2>
+                                <h2 className="text-h4 text-headline">Urutan perjalanan</h2>
                             </CardHeader>
                             <CardBody>
                                 {actionError && <Alert className="mb-4">{actionError}</Alert>}

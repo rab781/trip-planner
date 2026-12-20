@@ -219,4 +219,33 @@ class LodgingTest extends TestCase
         $this->postJson("/api/itineraries/{$itinerary->id}/lodgings", $this->lodgingPayload())
             ->assertUnauthorized();
     }
+
+    public function test_lodging_outside_the_trip_dates_is_rejected(): void
+    {
+        $user = User::factory()->create();
+        $itinerary = $this->makeItinerary($user); // 10 - 14 December
+
+        $this->actingAs($user, 'sanctum')
+            ->postJson("/api/itineraries/{$itinerary->id}/lodgings", $this->lodgingPayload([
+                'check_in_date' => '2026-12-09',
+                'check_out_date' => '2026-12-16',
+            ]))
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['check_in_date', 'check_out_date']);
+
+        $this->assertSame(0, ItineraryLodging::count());
+    }
+
+    public function test_check_out_on_the_day_after_the_trip_is_allowed(): void
+    {
+        $user = User::factory()->create();
+        $itinerary = $this->makeItinerary($user);
+
+        $this->actingAs($user, 'sanctum')
+            ->postJson("/api/itineraries/{$itinerary->id}/lodgings", $this->lodgingPayload([
+                'check_in_date' => '2026-12-14',
+                'check_out_date' => '2026-12-15',
+            ]))
+            ->assertCreated();
+    }
 }
