@@ -41,7 +41,7 @@ class LodgingController extends Controller
             return $this->itineraryNotFound();
         }
 
-        $validated = $this->validateLodging($request, null);
+        $validated = $this->validateLodging($request, $itinerary, null);
 
         $lodging = ItineraryLodging::create(array_merge($validated, [
             'itinerary_id' => $itinerary->id,
@@ -71,7 +71,7 @@ class LodgingController extends Controller
             return $this->lodgingNotFound();
         }
 
-        $validated = $this->validateLodging($request, $lodging);
+        $validated = $this->validateLodging($request, $itinerary, $lodging);
 
         $lodging->update(array_merge($validated, [
             'total_cost' => $this->totalCost(array_merge($lodging->only(['check_in_date', 'check_out_date', 'cost_per_night']), $validated)),
@@ -123,8 +123,10 @@ class LodgingController extends Controller
     /**
      * Validate the request. On update every field is optional, and the
      * check-in/check-out order is checked against the stored values.
+     * New dates must fall within the trip; checking out the morning after
+     * the last day is allowed.
      */
-    private function validateLodging(Request $request, ?ItineraryLodging $existing): array
+    private function validateLodging(Request $request, Itinerary $itinerary, ?ItineraryLodging $existing): array
     {
         $required = $existing ? 'sometimes|required' : 'required';
 
@@ -145,6 +147,21 @@ class LodgingController extends Controller
             throw ValidationException::withMessages([
                 'check_out_date' => ['Tanggal check-out harus setelah tanggal check-in.'],
             ]);
+        }
+
+        // Only dates sent in this request, so other fields of an old lodging stay editable
+        $errors = [];
+
+        if (isset($validated['check_in_date']) && $checkIn->lessThan($itinerary->start_date->copy()->startOfDay())) {
+            $errors['check_in_date'] = ['Check-in tidak boleh sebelum tanggal mulai perjalanan.'];
+        }
+
+        if (isset($validated['check_out_date']) && $checkOut->greaterThan($itinerary->end_date->copy()->addDay()->startOfDay())) {
+            $errors['check_out_date'] = ['Check-out paling lambat sehari setelah perjalanan selesai.'];
+        }
+
+        if ($errors) {
+            throw ValidationException::withMessages($errors);
         }
 
         return $validated;

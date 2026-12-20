@@ -3,12 +3,10 @@ import Modal from '@/Components/Modal';
 import { useForm } from '@inertiajs/react';
 import { useRef, useState } from 'react';
 
-// Panel Modal selalu berlatar putih, jadi isi dialog memakai warna terang tetap
-// (bukan token) agar kontras terjaga di mode gelap juga.
 const dialogInput =
-    'mt-2 block h-11 w-full rounded-control border border-slate-500 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-500 focus:border-slate-900 focus:ring-2 focus:ring-slate-900/30 focus:outline-none';
+    'mt-2 block h-11 w-full rounded-control border border-paragraph bg-main px-3.5 text-sm text-headline placeholder:text-paragraph focus:border-button focus:ring-2 focus:ring-button focus:outline-none';
 const dialogCancel =
-    'inline-flex h-10 items-center justify-center rounded-control border border-slate-400 bg-white px-4 text-sm font-semibold text-slate-900 transition-colors hover:bg-slate-100';
+    'inline-flex h-10 items-center justify-center rounded-control border border-paragraph bg-main px-4 text-sm font-semibold text-headline transition-colors hover:bg-secondary/60';
 
 export default function DeleteUserForm({ className = '' }) {
     const [confirmingUserDeletion, setConfirmingUserDeletion] = useState(false);
@@ -64,17 +62,17 @@ export default function DeleteUserForm({ className = '' }) {
 
             <Modal show={confirmingUserDeletion} onClose={closeModal}>
                 <form onSubmit={deleteUser} className="p-6">
-                    <h2 className="text-h4 text-slate-900">
+                    <h2 className="text-h4 text-headline">
                         Yakin ingin menghapus akun?
                     </h2>
 
-                    <p className="mt-2 text-sm text-slate-700">
+                    <p className="mt-2 text-sm text-paragraph">
                         Setelah akun dihapus, seluruh data akan hilang permanen.
                         Masukkan password Anda untuk mengonfirmasi.
                     </p>
 
                     <div className="mt-6">
-                        <label htmlFor="password" className="text-sm font-medium text-slate-900">
+                        <label htmlFor="password" className="text-sm font-medium text-headline">
                             Password
                         </label>
                         <input
@@ -93,7 +91,7 @@ export default function DeleteUserForm({ className = '' }) {
                         />
 
                         {errors.password && (
-                            <p id="password-error" role="alert" className="mt-2 text-sm text-red-700">
+                            <p id="password-error" role="alert" className="mt-2 text-sm text-tertiary">
                                 {errors.password}
                             </p>
                         )}
