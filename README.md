@@ -2,7 +2,7 @@
 
 > An intelligent, AI-powered travel planning platform that generates optimized itineraries, calculates budgets, and estimates transport costs.
 
-[![PHP Version](https://img.shields.io/badge/PHP-8.3-blue.svg)](https://php.net)
+[![PHP Version](https://img.shields.io/badge/PHP-8.4-blue.svg)](https://php.net)
 [![Laravel Version](https://img.shields.io/badge/Laravel-12.0-red.svg)](https://laravel.com)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
@@ -40,7 +40,7 @@ pnpm run dev > /dev/null 2>&1 &
 
 ## Installation
 
-**Prerequisites**: PHP 8.3.37+ or 8.4.28+ (the patched releases), Composer 2.9.5+, Node.js with `pnpm`, and SQLite. Laravel is pinned to 12.74.0 or newer in `composer.lock`.
+**Prerequisites**: PHP 8.4.28+ (a patched release; the locked packages need at least 8.4.1), Composer 2.9.5+, Node.js with `pnpm`, and SQLite. Laravel is pinned to 12.74.0 or newer in `composer.lock`.
 
 1. **Clone the project** to your local machine.
 2. **Install backend dependencies** using Composer:
