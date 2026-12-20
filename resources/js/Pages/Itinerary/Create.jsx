@@ -47,7 +47,7 @@ const TRANSPORT_OPTIONS = [
 function StepIndicator({ current }) {
     return (
         <nav aria-label="Langkah perencanaan">
-            <ol className="flex items-center gap-3">
+            <ol className="flex items-center gap-2 sm:gap-3">
                 {STEPS.map((s, index) => {
                     const isDone = current > s.number;
                     const isCurrent = current === s.number;
@@ -56,11 +56,11 @@ function StepIndicator({ current }) {
                         <li
                             key={s.number}
                             aria-current={isCurrent ? 'step' : undefined}
-                            className="flex min-w-0 flex-1 items-center gap-3"
+                            className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3"
                         >
                             <span
                                 aria-hidden="true"
-                                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 text-sm font-bold ${isDone || isCurrent
+                                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 text-sm font-bold sm:h-10 sm:w-10 ${isDone || isCurrent
                                         ? 'border-button bg-button text-button-text'
                                         : 'border-secondary bg-main text-paragraph'
                                     }`}
@@ -68,11 +68,11 @@ function StepIndicator({ current }) {
                                 {isDone ? <CheckIcon className="h-5 w-5" /> : s.number}
                             </span>
                             <span className="min-w-0">
-                                <span className="block text-xs font-medium uppercase tracking-wider text-paragraph">
+                                <span className="hidden text-xs font-medium uppercase tracking-wider text-paragraph sm:block">
                                     Langkah {s.number}
                                 </span>
                                 <span
-                                    className={`block truncate text-sm font-semibold ${isCurrent ? 'text-headline' : 'text-paragraph'
+                                    className={`block text-xs leading-tight sm:text-sm font-semibold ${isCurrent ? 'text-headline' : 'text-paragraph'
                                         }`}
                                 >
                                     {s.title}

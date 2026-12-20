@@ -23,7 +23,7 @@ export default function TicketSelector({
     };
 
     return (
-        <fieldset className={className}>
+        <fieldset className={`min-w-0 w-full ${className}`}>
             <legend className="mb-1 text-xs font-semibold uppercase tracking-wider text-paragraph">
                 Tiket
             </legend>
