@@ -2,7 +2,7 @@ import { Head, useForm, router } from '@inertiajs/react';
 import { useState, useMemo, useId } from 'react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import GeneratedItinerary from '@/Components/Itinerary/GeneratedItinerary';
-import { selectedTicketIds } from '@/Components/Itinerary/ticketSelection';
+import { selectedTicketIds, ticketQuantities } from '@/Components/Itinerary/ticketSelection';
 import CompleteBudgetSummary from '@/Components/Itinerary/CompleteBudgetSummary';
 import LoadingPlannerIllustration from '@/Components/Illustrations/LoadingPlannerIllustration';
 import { LoadingCompass } from '@/Components/Icons/LoadingSpinner';
@@ -298,6 +298,7 @@ export default function Create({ cities = [], zones = [], categories = [], desti
                         destinations: day.destinations.map(dest => ({
                             ...dest,
                             ticket_variant_ids: selectedTicketIds(dest),
+                            ticket_quantities: ticketQuantities(selectedTicketIds(dest), dest.ticket_quantities, data.total_pax_count),
                         })),
                     })), // Full days array with destinations and selected ticket variants
                 }),
@@ -587,6 +588,7 @@ export default function Create({ cities = [], zones = [], categories = [], desti
                                 <GeneratedItinerary
                                     days={generatedDays}
                                     onDaysChange={setGeneratedDays}
+                                    totalPax={data.total_pax_count}
                                     fallbackUsed={fallbackUsed}
                                     fallbackMessage={fallbackMessage}
                                     completeBudget={completeBudget}

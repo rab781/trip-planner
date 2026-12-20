@@ -202,4 +202,60 @@ class ItineraryTicketTest extends TestCase
 
         $this->assertSame(0, ItineraryItemDetail::count());
     }
+
+    public function test_each_ticket_can_have_its_own_quantity(): void
+    {
+        $user = User::factory()->create();
+        $itinerary = $this->makeItinerary($user, 4);
+        $destination = $this->makeDestination('Trans Studio', 1);
+        $adult = $this->makeVariant($destination, 'Dewasa', 200000);
+        $child = $this->makeVariant($destination, 'Anak', 150000);
+
+        $response = $this->actingAs($user, 'sanctum')
+            ->putJson("/api/itineraries/{$itinerary->id}/sync-items", [
+                'items' => [
+                    [
+                        'destination_id' => $destination->id,
+                        'day_number' => 1,
+                        'sequence_order' => 1,
+                        'ticket_variant_ids' => [$adult->id, $child->id],
+                        'ticket_quantities' => [$adult->id => 3, $child->id => 1],
+                    ],
+                ],
+            ])
+            ->assertOk();
+
+        $this->assertDatabaseHas('itinerary_item_details', ['ticket_variant_id' => $adult->id, 'quantity' => 3]);
+        $this->assertDatabaseHas('itinerary_item_details', ['ticket_variant_id' => $child->id, 'quantity' => 1]);
+        $this->assertEquals(750000, $response->json('data.budget.ticket_cost'));
+    }
+
+    public function test_new_itinerary_stores_ticket_quantity(): void
+    {
+        $user = User::factory()->create();
+        $destination = $this->makeDestination('Kawah Putih', 1);
+        $parking = $this->makeVariant($destination, 'Parkir Mobil', 10000);
+
+        $payload = $this->storePayload($destination, [$parking->id]);
+        $payload['days'][0]['destinations'][0]['ticket_quantities'] = [$parking->id => 1];
+
+        $this->actingAs($user, 'sanctum')->postJson('/api/itineraries', $payload)->assertCreated();
+
+        $this->assertDatabaseHas('itinerary_item_details', ['ticket_variant_id' => $parking->id, 'quantity' => 1]);
+        $this->assertEquals(10000, (float) ItineraryItemDetail::firstOrFail()->sub_total);
+    }
+
+    public function test_zero_ticket_quantity_is_rejected(): void
+    {
+        $user = User::factory()->create();
+        $destination = $this->makeDestination('Kawah Putih', 1);
+        $variant = $this->makeVariant($destination, 'Weekday - Lokal', 30000);
+
+        $payload = $this->storePayload($destination, [$variant->id]);
+        $payload['days'][0]['destinations'][0]['ticket_quantities'] = [$variant->id => 0];
+
+        $this->actingAs($user, 'sanctum')->postJson('/api/itineraries', $payload)->assertStatus(422);
+
+        $this->assertSame(0, ItineraryItemDetail::count());
+    }
 }

@@ -7,7 +7,7 @@ import DayTabs from '@/Components/Itinerary/DayTabs';
 import BudgetSummary from '@/Components/Itinerary/BudgetSummary';
 import TicketSelector from '@/Components/Itinerary/TicketSelector';
 import LodgingPanel from '@/Components/Itinerary/LodgingPanel';
-import { mandatoryTicketIds } from '@/Components/Itinerary/ticketSelection';
+import { mandatoryTicketIds, ticketQuantities } from '@/Components/Itinerary/ticketSelection';
 import Alert from '@/Components/UI/Alert';
 import Button from '@/Components/UI/Button';
 import Card, { CardBody, CardFooter, CardHeader } from '@/Components/UI/Card';
@@ -21,14 +21,21 @@ import {
 
 /**
  * Give every item the ticket variant ids it already has, so saving keeps them.
+ * Only quantities that differ from the traveller count are kept, so the others
+ * keep following it when it changes.
  */
-function withTicketSelections(itemsByDayProp) {
+function withTicketSelections(itemsByDayProp, totalPax) {
     return Object.fromEntries(
         Object.entries(itemsByDayProp).map(([day, dayItems]) => [
             day,
             dayItems.map(item => ({
                 ...item,
                 ticket_variant_ids: (item.itinerary_item_details ?? []).map(detail => detail.ticket_variant_id),
+                ticket_quantities: Object.fromEntries(
+                    (item.itinerary_item_details ?? [])
+                        .filter(detail => detail.quantity !== totalPax)
+                        .map(detail => [detail.ticket_variant_id, detail.quantity])
+                ),
             })),
         ])
     );
@@ -49,7 +56,7 @@ export default function Edit({
     destinations = [],
 }) {
     const [activeDay, setActiveDay] = useState(1);
-    const [items, setItems] = useState(() => withTicketSelections(itemsByDay));
+    const [items, setItems] = useState(() => withTicketSelections(itemsByDay, itinerary.total_pax_count));
     const [currentBudget, setCurrentBudget] = useState(budget);
     const [isSaving, setIsSaving] = useState(false);
     const [showDestinationPicker, setShowDestinationPicker] = useState(false);
@@ -146,6 +153,21 @@ export default function Edit({
         });
     }, []);
 
+    // Handle ticket quantity change (applied on save)
+    const handleQuantityChange = useCallback((itemId, ticketId, quantity) => {
+        setItems(prev => {
+            const next = {};
+            for (const day in prev) {
+                next[day] = prev[day].map(item =>
+                    item.id === itemId
+                        ? { ...item, ticket_quantities: { ...item.ticket_quantities, [ticketId]: quantity } }
+                        : item
+                );
+            }
+            return next;
+        });
+    }, []);
+
     // Handle add destination
     const handleAddDestination = useCallback((destination) => {
         if (allSelectedIds.includes(destination.id)) {
@@ -235,6 +257,7 @@ export default function Edit({
                         day_number: parseInt(dayNumber),
                         sequence_order: index + 1,
                         ticket_variant_ids: item.ticket_variant_ids ?? [],
+                        ticket_quantities: ticketQuantities(item.ticket_variant_ids, item.ticket_quantities, data.total_pax_count),
                     });
                 });
             });
@@ -445,6 +468,9 @@ export default function Edit({
                                                         ticketVariants={item.destination?.ticket_variants ?? []}
                                                         selectedIds={item.ticket_variant_ids ?? []}
                                                         onChange={(ids) => handleTicketsChange(item.id, ids)}
+                                                        quantities={item.ticket_quantities}
+                                                        defaultQuantity={data.total_pax_count}
+                                                        onQuantityChange={(ticketId, quantity) => handleQuantityChange(item.id, ticketId, quantity)}
                                                     />
                                                 </div>
                                             ))}
