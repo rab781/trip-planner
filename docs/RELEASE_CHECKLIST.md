@@ -11,7 +11,7 @@ On Linux or macOS, replace `& $PHP` with `php` and `& $PHP $COMPOSER` with `comp
 
 ## 1. Versions (security)
 
-- [ ] PHP is 8.3.37 or newer, or 8.4.28 or newer.
+- [ ] PHP is 8.4.28 or newer. The locked packages do not install on 8.3.
 
   ```powershell
   & $PHP -v
