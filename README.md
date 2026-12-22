@@ -40,7 +40,7 @@ pnpm run dev > /dev/null 2>&1 &
 
 ## Installation
 
-**Prerequisites**: PHP 8.4.28+ (a patched release; the locked packages need at least 8.4.1), Composer 2.9.5+, Node.js with `pnpm`, and SQLite. Laravel is pinned to 12.74.0 or newer in `composer.lock`.
+**Prerequisites**: PHP 8.4.29+ (the December 2026 security release; the locked packages need at least 8.4.1), Composer 2.9.5+, Node.js with `pnpm`, and SQLite. Laravel is pinned to 12.74.0 or newer in `composer.lock`.
 
 1. **Clone the project** to your local machine.
 2. **Install backend dependencies** using Composer:
