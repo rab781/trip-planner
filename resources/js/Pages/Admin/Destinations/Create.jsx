@@ -13,6 +13,9 @@ export default function Create({ zones, categories }) {
         longitude: '',
         zone_id: '',
         category_id: '',
+        avg_duration_minutes: 60,
+        opening_time: '',
+        closing_time: '',
         thumbnail: null,
         ticket_variants: [{ name: 'Tiket Masuk', price: '', description: '' }],
     });

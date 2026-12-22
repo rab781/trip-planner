@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 class Destination extends Model
 {
@@ -12,6 +13,7 @@ class Destination extends Model
         'category_id',
         'name',
         'description',
+        'address',
         'image_url',
         'latitude',
         'longitude',
@@ -39,7 +41,7 @@ class Destination extends Model
     ];
 
     // The itinerary pages and map components read these two names.
-    protected $appends = ['avg_duration_minutes', 'thumbnail'];
+    protected $appends = ['avg_duration_minutes', 'thumbnail', 'thumbnail_url'];
 
     public function getAvgDurationMinutesAttribute()
     {
@@ -49,6 +51,37 @@ class Destination extends Model
     public function getThumbnailAttribute()
     {
         return $this->attributes['image_url'] ?? null;
+    }
+
+    /**
+     * Disk for uploaded destination images. Local `public` by default; set
+     * DESTINATION_IMAGE_DISK=s3 where the filesystem is temporary (Render).
+     */
+    public static function imageDisk(): string
+    {
+        return config('filesystems.destination_image_disk', 'public');
+    }
+
+    /** Browser-ready image URL: absolute URLs (seeded data) pass through, stored paths go via the disk. */
+    public function getThumbnailUrlAttribute(): ?string
+    {
+        $path = $this->attributes['image_url'] ?? null;
+        if (! $path) {
+            return null;
+        }
+        if (preg_match('#^(https?:)?//#', $path)) {
+            return $path;
+        }
+
+        return Storage::disk(static::imageDisk())->url($path);
+    }
+
+    public function deleteStoredImage(): void
+    {
+        $path = $this->attributes['image_url'] ?? null;
+        if ($path && ! preg_match('#^(https?:)?//#', $path)) {
+            Storage::disk(static::imageDisk())->delete($path);
+        }
     }
 
     public function zone()

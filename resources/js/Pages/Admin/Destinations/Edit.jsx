@@ -14,6 +14,9 @@ export default function Edit({ destination, zones, categories }) {
         longitude: destination.longitude || '',
         zone_id: destination.zone_id || '',
         category_id: destination.category_id || '',
+        avg_duration_minutes: destination.avg_duration_minutes ?? 60,
+        opening_time: (destination.opening_time || '').slice(0, 5),
+        closing_time: (destination.closing_time || '').slice(0, 5),
         thumbnail: null,
         ticket_variants: destination.ticket_variants?.length > 0
             ? destination.ticket_variants.map(v => ({
