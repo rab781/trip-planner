@@ -11,13 +11,13 @@ On Linux or macOS, replace `& $PHP` with `php` and `& $PHP $COMPOSER` with `comp
 
 ## 1. Versions (security)
 
-- [ ] PHP is 8.4.28 or newer. The locked packages do not install on 8.3.
+- [ ] PHP is 8.4.29 or newer (the 17 December 2026 security release; 8.4.28 does not have those fixes). The locked packages do not install on 8.3.
 
   ```powershell
   & $PHP -v
   ```
 
-  Expected: `PHP 8.4.28 (cli)` or a newer patch release.
+  Expected: `PHP 8.4.29 (cli)` or a newer patch release.
 
 - [ ] Laravel framework is 12.74.0 or newer.
 
