@@ -16,7 +16,14 @@ return Application::configure(basePath: dirname(__DIR__))
         // Only trust forwarded headers (X-Forwarded-For, etc.) from loopback, i.e. a
         // reverse proxy running on this host. Any other peer's headers are ignored,
         // so clients cannot spoof their IP to bypass ChatbotRateLimit.
-        $middleware->trustProxies(at: ['127.0.0.1', '::1']);
+        // Behind a hosting platform's load balancer (Render, ...) set TRUSTED_PROXIES
+        // to "*" or a comma-separated list, otherwise generated URLs use http.
+        $trustedProxies = env('TRUSTED_PROXIES');
+        $middleware->trustProxies(at: match (true) {
+            $trustedProxies === '*' => '*',
+            filled($trustedProxies) => array_map('trim', explode(',', $trustedProxies)),
+            default => ['127.0.0.1', '::1'],
+        });
 
         $middleware->web(append: [
             \App\Http\Middleware\SecurityHeaders::class,

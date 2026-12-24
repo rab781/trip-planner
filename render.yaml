@@ -1,0 +1,45 @@
+# Render Blueprint: one free Docker web service. The database lives in Supabase.
+# Values marked "sync: false" are secrets you enter in the Render dashboard.
+services:
+  - type: web
+    name: trip-planner
+    runtime: docker
+    plan: free
+    healthCheckPath: /up
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY
+        sync: false
+      - key: APP_URL
+        sync: false
+      # Database (Supabase)
+      - key: DB_CONNECTION
+        value: pgsql
+      # Use Supabase's session pooler (port 5432), not the transaction pooler.
+      - key: DB_URL
+        sync: false
+      - key: DB_SSLMODE
+        value: require
+      # Sessions and cache use the database; there is no queue worker.
+      - key: SESSION_DRIVER
+        value: database
+      - key: SESSION_SECURE_COOKIE
+        value: "true"
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: sync
+      # Render's disk is temporary, so log to stderr.
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: LOG_LEVEL
+        value: warning
+      # Render's load balancer terminates TLS.
+      - key: TRUSTED_PROXIES
+        value: "*"
+      # Chatbot
+      - key: CHUTES_API_TOKEN
+        sync: false

@@ -29,26 +29,51 @@ class DatabaseSeeder extends Seeder
         // ========================================
         // 1. USERS
         // ========================================
-        $admin = User::create([
-            'name' => 'Admin',
-            'email' => 'admin@tripplanner.com',
-            'password' => Hash::make('password'),
-            'role' => 'admin',
-        ]);
+        // Demo accounts all use the password "password" and the sample itineraries
+        // belong to them, so they are only seeded outside production. To seed them
+        // anyway (for a public demo), set SEED_DEMO_DATA=true.
+        $seedDemo = ! app()->isProduction()
+            || filter_var(env('SEED_DEMO_DATA', false), FILTER_VALIDATE_BOOLEAN);
 
-        $user1 = User::create([
-            'name' => 'Budi Santoso',
-            'email' => 'budi@example.com',
-            'password' => Hash::make('password'),
-            'role' => 'user',
-        ]);
+        if ($seedDemo) {
+            User::create([
+                'name' => 'Admin',
+                'email' => 'admin@tripplanner.com',
+                'password' => Hash::make('password'),
+                'role' => 'admin',
+            ]);
 
-        $user2 = User::create([
-            'name' => 'Siti Nurhaliza',
-            'email' => 'siti@example.com',
-            'password' => Hash::make('password'),
-            'role' => 'user',
-        ]);
+            $user1 = User::create([
+                'name' => 'Budi Santoso',
+                'email' => 'budi@example.com',
+                'password' => Hash::make('password'),
+                'role' => 'user',
+            ]);
+
+            $user2 = User::create([
+                'name' => 'Siti Nurhaliza',
+                'email' => 'siti@example.com',
+                'password' => Hash::make('password'),
+                'role' => 'user',
+            ]);
+        } else {
+            // Production: only an admin whose credentials come from the environment.
+            $adminEmail = env('SEED_ADMIN_EMAIL');
+            $adminPassword = env('SEED_ADMIN_PASSWORD');
+
+            if ($adminEmail && $adminPassword) {
+                User::firstOrCreate(
+                    ['email' => $adminEmail],
+                    [
+                        'name' => env('SEED_ADMIN_NAME', 'Admin'),
+                        'password' => Hash::make($adminPassword),
+                        'role' => 'admin',
+                    ]
+                );
+            } else {
+                echo "   ! No admin created: set SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD.\n";
+            }
+        }
 
         // ========================================
         // 2. CITIES
@@ -559,135 +584,137 @@ class DatabaseSeeder extends Seeder
             'rate_per_km' => 4000,
         ]);
 
-        // ========================================
-        // 8. SAMPLE ITINERARY
-        // ========================================
-        $itinerary1 = Itinerary::create([
-            'user_id' => $user1->id,
-            'city_id' => $bandung->id,
-            'title' => 'Liburan Keluarga ke Lembang',
-            'description' => 'Trip 2 hari 1 malam ke Lembang dengan keluarga',
-            'start_date' => '2026-02-15',
-            'end_date' => '2026-02-16',
-            'total_pax_count' => 4,
-            'transportation_preference' => 'CAR',
-        ]);
+        if ($seedDemo) {
+            // ========================================
+            // 8. SAMPLE ITINERARY
+            // ========================================
+            $itinerary1 = Itinerary::create([
+                'user_id' => $user1->id,
+                'city_id' => $bandung->id,
+                'title' => 'Liburan Keluarga ke Lembang',
+                'description' => 'Trip 2 hari 1 malam ke Lembang dengan keluarga',
+                'start_date' => '2026-02-15',
+                'end_date' => '2026-02-16',
+                'total_pax_count' => 4,
+                'transportation_preference' => 'CAR',
+            ]);
 
-        // Day 1
-        $item1 = ItineraryItem::create([
-            'itinerary_id' => $itinerary1->id,
-            'destination_id' => $tangkubanPerahu->id,
-            'day_number' => 1,
-            'sequence_order' => 1,
-            'est_start_time' => '09:00:00',
-            'est_end_time' => '11:00:00',
-            'dist_from_prev_km' => 0,
-            'transportation_mode' => 'CAR',
-            'est_transport_cost' => 0,
-        ]);
+            // Day 1
+            $item1 = ItineraryItem::create([
+                'itinerary_id' => $itinerary1->id,
+                'destination_id' => $tangkubanPerahu->id,
+                'day_number' => 1,
+                'sequence_order' => 1,
+                'est_start_time' => '09:00:00',
+                'est_end_time' => '11:00:00',
+                'dist_from_prev_km' => 0,
+                'transportation_mode' => 'CAR',
+                'est_transport_cost' => 0,
+            ]);
 
-        ItineraryItemDetail::create([
-            'itinerary_item_id' => $item1->id,
-            'ticket_variant_id' => 2, // Weekend - Lokal
-            'quantity' => 4,
-            'sub_total' => 200000, // 50000 x 4
-        ]);
+            ItineraryItemDetail::create([
+                'itinerary_item_id' => $item1->id,
+                'ticket_variant_id' => 2, // Weekend - Lokal
+                'quantity' => 4,
+                'sub_total' => 200000, // 50000 x 4
+            ]);
 
-        $item2 = ItineraryItem::create([
-            'itinerary_id' => $itinerary1->id,
-            'destination_id' => $farmhouse->id,
-            'day_number' => 1,
-            'sequence_order' => 2,
-            'est_start_time' => '13:00:00',
-            'est_end_time' => '15:00:00',
-            'dist_from_prev_km' => 8.5,
-            'transportation_mode' => 'CAR',
-            'est_transport_cost' => 44000, // 10000 + (8.5 * 4000)
-        ]);
+            $item2 = ItineraryItem::create([
+                'itinerary_id' => $itinerary1->id,
+                'destination_id' => $farmhouse->id,
+                'day_number' => 1,
+                'sequence_order' => 2,
+                'est_start_time' => '13:00:00',
+                'est_end_time' => '15:00:00',
+                'dist_from_prev_km' => 8.5,
+                'transportation_mode' => 'CAR',
+                'est_transport_cost' => 44000, // 10000 + (8.5 * 4000)
+            ]);
 
-        ItineraryItemDetail::create([
-            'itinerary_item_id' => $item2->id,
-            'ticket_variant_id' => 8, // Tiket Masuk Farmhouse
-            'quantity' => 4,
-            'sub_total' => 100000, // 25000 x 4
-        ]);
+            ItineraryItemDetail::create([
+                'itinerary_item_id' => $item2->id,
+                'ticket_variant_id' => 8, // Tiket Masuk Farmhouse
+                'quantity' => 4,
+                'sub_total' => 100000, // 25000 x 4
+            ]);
 
-        // Day 2
-        $item3 = ItineraryItem::create([
-            'itinerary_id' => $itinerary1->id,
-            'destination_id' => $floatingMarket->id,
-            'day_number' => 2,
-            'sequence_order' => 1,
-            'est_start_time' => '10:00:00',
-            'est_end_time' => '12:00:00',
-            'dist_from_prev_km' => 2.3,
-            'transportation_mode' => 'CAR',
-            'est_transport_cost' => 19200, // 10000 + (2.3 * 4000)
-        ]);
+            // Day 2
+            $item3 = ItineraryItem::create([
+                'itinerary_id' => $itinerary1->id,
+                'destination_id' => $floatingMarket->id,
+                'day_number' => 2,
+                'sequence_order' => 1,
+                'est_start_time' => '10:00:00',
+                'est_end_time' => '12:00:00',
+                'dist_from_prev_km' => 2.3,
+                'transportation_mode' => 'CAR',
+                'est_transport_cost' => 19200, // 10000 + (2.3 * 4000)
+            ]);
 
-        ItineraryItemDetail::create([
-            'itinerary_item_id' => $item3->id,
-            'ticket_variant_id' => 14, // Tiket Floating Market
-            'quantity' => 4,
-            'sub_total' => 80000, // 20000 x 4
-        ]);
+            ItineraryItemDetail::create([
+                'itinerary_item_id' => $item3->id,
+                'ticket_variant_id' => 14, // Tiket Floating Market
+                'quantity' => 4,
+                'sub_total' => 80000, // 20000 x 4
+            ]);
 
-        // Lodging
-        ItineraryLodging::create([
-            'itinerary_id' => $itinerary1->id,
-            'name' => 'Hotel Grand Lembang',
-            'latitude' => -6.8125,
-            'longitude' => 107.6158,
-            'check_in_date' => '2026-02-15',
-            'check_out_date' => '2026-02-16',
-            'cost_per_night' => 500000,
-            'total_cost' => 500000,
-        ]);
+            // Lodging
+            ItineraryLodging::create([
+                'itinerary_id' => $itinerary1->id,
+                'name' => 'Hotel Grand Lembang',
+                'latitude' => -6.8125,
+                'longitude' => 107.6158,
+                'check_in_date' => '2026-02-15',
+                'check_out_date' => '2026-02-16',
+                'cost_per_night' => 500000,
+                'total_cost' => 500000,
+            ]);
 
-        // ========================================
-        // 9. ITINERARY 2 - WISATA ALAM CIWIDEY
-        // ========================================
-        $itinerary2 = Itinerary::create([
-            'user_id' => $user2->id,
-            'city_id' => $bandung->id,
-            'title' => 'Petualangan Ciwidey - Kawah Putih & Rancabali',
-            'description' => 'Explore keindahan alam Ciwidey',
-            'start_date' => '2026-03-20',
-            'end_date' => '2026-03-20',
-            'total_pax_count' => 2,
-            'transportation_preference' => 'MOTOR',
-        ]);
+            // ========================================
+            // 9. ITINERARY 2 - WISATA ALAM CIWIDEY
+            // ========================================
+            $itinerary2 = Itinerary::create([
+                'user_id' => $user2->id,
+                'city_id' => $bandung->id,
+                'title' => 'Petualangan Ciwidey - Kawah Putih & Rancabali',
+                'description' => 'Explore keindahan alam Ciwidey',
+                'start_date' => '2026-03-20',
+                'end_date' => '2026-03-20',
+                'total_pax_count' => 2,
+                'transportation_preference' => 'MOTOR',
+            ]);
 
-        $item4 = ItineraryItem::create([
-            'itinerary_id' => $itinerary2->id,
-            'destination_id' => $kawahPutih->id,
-            'day_number' => 1,
-            'sequence_order' => 1,
-            'est_start_time' => '08:00:00',
-            'est_end_time' => '10:00:00',
-            'dist_from_prev_km' => 0,
-            'transportation_mode' => 'MOTOR',
-            'est_transport_cost' => 0,
-        ]);
+            $item4 = ItineraryItem::create([
+                'itinerary_id' => $itinerary2->id,
+                'destination_id' => $kawahPutih->id,
+                'day_number' => 1,
+                'sequence_order' => 1,
+                'est_start_time' => '08:00:00',
+                'est_end_time' => '10:00:00',
+                'dist_from_prev_km' => 0,
+                'transportation_mode' => 'MOTOR',
+                'est_transport_cost' => 0,
+            ]);
 
-        ItineraryItemDetail::create([
-            'itinerary_item_id' => $item4->id,
-            'ticket_variant_id' => 4, // Weekday Kawah Putih
-            'quantity' => 2,
-            'sub_total' => 50000, // 25000 x 2
-        ]);
+            ItineraryItemDetail::create([
+                'itinerary_item_id' => $item4->id,
+                'ticket_variant_id' => 4, // Weekday Kawah Putih
+                'quantity' => 2,
+                'sub_total' => 50000, // 25000 x 2
+            ]);
 
-        $item5 = ItineraryItem::create([
-            'itinerary_id' => $itinerary2->id,
-            'destination_id' => $situ_patenggang->id,
-            'day_number' => 1,
-            'sequence_order' => 2,
-            'est_start_time' => '11:00:00',
-            'est_end_time' => '13:00:00',
-            'dist_from_prev_km' => 6.2,
-            'transportation_mode' => 'MOTOR',
-            'est_transport_cost' => 20500, // 5000 + (6.2 * 2500)
-        ]);
+            $item5 = ItineraryItem::create([
+                'itinerary_id' => $itinerary2->id,
+                'destination_id' => $situ_patenggang->id,
+                'day_number' => 1,
+                'sequence_order' => 2,
+                'est_start_time' => '11:00:00',
+                'est_end_time' => '13:00:00',
+                'dist_from_prev_km' => 6.2,
+                'transportation_mode' => 'MOTOR',
+                'est_transport_cost' => 20500, // 5000 + (6.2 * 2500)
+            ]);
+        }
 
         // ========================================
         // UPDATE DESTINATIONS WITH SOLO TRAVELER DATA
