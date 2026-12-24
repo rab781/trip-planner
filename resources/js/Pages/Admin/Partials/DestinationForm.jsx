@@ -107,6 +107,32 @@ export default function DestinationForm({
                         inputMode="decimal"
                         error={errors.longitude}
                     />
+
+                    <Input
+                        label="Durasi kunjungan (menit)"
+                        type="number"
+                        min="0"
+                        value={data.avg_duration_minutes}
+                        onChange={(e) => setData('avg_duration_minutes', e.target.value)}
+                        error={errors.avg_duration_minutes}
+                    />
+
+                    <div className="grid grid-cols-2 gap-4">
+                        <Input
+                            label="Jam buka"
+                            type="time"
+                            value={data.opening_time}
+                            onChange={(e) => setData('opening_time', e.target.value)}
+                            error={errors.opening_time}
+                        />
+                        <Input
+                            label="Jam tutup"
+                            type="time"
+                            value={data.closing_time}
+                            onChange={(e) => setData('closing_time', e.target.value)}
+                            error={errors.closing_time}
+                        />
+                    </div>
                 </div>
             </FormSection>
 

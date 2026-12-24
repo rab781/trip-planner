@@ -16,6 +16,12 @@ return [
     'default' => env('FILESYSTEM_DISK', 'local'),
 
     /*
+    | Disk for admin-uploaded destination images. Use `s3` (any S3-compatible
+    | store, e.g. Supabase Storage) on hosts with a temporary disk like Render.
+    */
+    'destination_image_disk' => env('DESTINATION_IMAGE_DISK', 'public'),
+
+    /*
     |--------------------------------------------------------------------------
     | Filesystem Disks
     |--------------------------------------------------------------------------

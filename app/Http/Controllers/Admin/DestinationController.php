@@ -7,7 +7,6 @@ use App\Models\Destination;
 use App\Models\Zone;
 use App\Models\Category;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 
 class DestinationController extends Controller
@@ -75,7 +74,8 @@ class DestinationController extends Controller
             'longitude' => 'required|numeric|between:-180,180',
             'address' => 'nullable|string|max:500',
             'avg_duration_minutes' => 'nullable|integer|min:0',
-            'opening_hours' => 'nullable|string|max:255',
+            'opening_time' => 'nullable|date_format:H:i',
+            'closing_time' => 'nullable|date_format:H:i',
             'thumbnail' => 'nullable|image|max:2048',
             'ticket_variants' => 'nullable|array',
             'ticket_variants.*.name' => 'required|string|max:255',
@@ -83,10 +83,9 @@ class DestinationController extends Controller
             'ticket_variants.*.is_mandatory' => 'boolean',
         ]);
 
-        // Handle thumbnail upload
-        if ($request->hasFile('thumbnail')) {
-            $validated['thumbnail'] = $request->file('thumbnail')->store('destinations', 'public');
-        }
+        $imagePath = $request->hasFile('thumbnail')
+            ? $request->file('thumbnail')->store('destinations', Destination::imageDisk())
+            : null;
 
         // Create destination
         $destination = Destination::create([
@@ -97,9 +96,10 @@ class DestinationController extends Controller
             'latitude' => $validated['latitude'],
             'longitude' => $validated['longitude'],
             'address' => $validated['address'] ?? null,
-            'avg_duration_minutes' => $validated['avg_duration_minutes'] ?? 60,
-            'opening_hours' => $validated['opening_hours'] ?? null,
-            'thumbnail' => $validated['thumbnail'] ?? null,
+            'avg_visit_duration_minutes' => $validated['avg_duration_minutes'] ?? 60,
+            'opening_time' => $validated['opening_time'] ?? null,
+            'closing_time' => $validated['closing_time'] ?? null,
+            'image_url' => $imagePath,
         ]);
 
         // Create ticket variants
@@ -114,7 +114,7 @@ class DestinationController extends Controller
         }
 
         return redirect()
-            ->route('destinations.index')
+            ->route('admin.destinations.index')
             ->with('success', 'Destinasi berhasil ditambahkan');
     }
 
@@ -162,7 +162,8 @@ class DestinationController extends Controller
             'longitude' => 'required|numeric|between:-180,180',
             'address' => 'nullable|string|max:500',
             'avg_duration_minutes' => 'nullable|integer|min:0',
-            'opening_hours' => 'nullable|string|max:255',
+            'opening_time' => 'nullable|date_format:H:i',
+            'closing_time' => 'nullable|date_format:H:i',
             'thumbnail' => 'nullable|image|max:2048',
             'ticket_variants' => 'nullable|array',
             'ticket_variants.*.id' => 'nullable|exists:ticket_variants,id',
@@ -171,13 +172,10 @@ class DestinationController extends Controller
             'ticket_variants.*.is_mandatory' => 'boolean',
         ]);
 
-        // Handle thumbnail upload
+        $imagePath = $destination->image_url;
         if ($request->hasFile('thumbnail')) {
-            // Delete old thumbnail
-            if ($destination->thumbnail) {
-                Storage::disk('public')->delete($destination->thumbnail);
-            }
-            $validated['thumbnail'] = $request->file('thumbnail')->store('destinations', 'public');
+            $destination->deleteStoredImage();
+            $imagePath = $request->file('thumbnail')->store('destinations', Destination::imageDisk());
         }
 
         // Update destination
@@ -189,9 +187,10 @@ class DestinationController extends Controller
             'latitude' => $validated['latitude'],
             'longitude' => $validated['longitude'],
             'address' => $validated['address'] ?? null,
-            'avg_duration_minutes' => $validated['avg_duration_minutes'] ?? 60,
-            'opening_hours' => $validated['opening_hours'] ?? null,
-            'thumbnail' => $validated['thumbnail'] ?? $destination->thumbnail,
+            'avg_visit_duration_minutes' => $validated['avg_duration_minutes'] ?? 60,
+            'opening_time' => $validated['opening_time'] ?? null,
+            'closing_time' => $validated['closing_time'] ?? null,
+            'image_url' => $imagePath,
         ]);
 
         // Sync ticket variants
@@ -223,7 +222,7 @@ class DestinationController extends Controller
         }
 
         return redirect()
-            ->route('destinations.index')
+            ->route('admin.destinations.index')
             ->with('success', 'Destinasi berhasil diperbarui');
     }
 
@@ -235,9 +234,7 @@ class DestinationController extends Controller
         $destination = Destination::findOrFail($id);
 
         // Delete thumbnail
-        if ($destination->thumbnail) {
-            Storage::disk('public')->delete($destination->thumbnail);
-        }
+        $destination->deleteStoredImage();
 
         // Delete ticket variants (cascade should handle this, but just in case)
         $destination->ticketVariants()->delete();
@@ -245,7 +242,7 @@ class DestinationController extends Controller
         $destination->delete();
 
         return redirect()
-            ->route('destinations.index')
+            ->route('admin.destinations.index')
             ->with('success', 'Destinasi berhasil dihapus');
     }
 }
