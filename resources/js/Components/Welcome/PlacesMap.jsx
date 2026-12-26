@@ -39,12 +39,15 @@ function FitToPlaces({ places }) {
  */
 export default function PlacesMap({ places, zoneColors }) {
     const dark = useDarkMode();
+    // Di layar sentuh, geser satu jari harus menggulir halaman, bukan menggeser peta.
+    const touchOnly = window.matchMedia('(pointer: coarse)').matches;
 
     return (
         <MapContainer
             center={[-6.85, 107.6]}
             zoom={10}
             scrollWheelZoom={false}
+            dragging={!touchOnly}
             className="h-full w-full"
             attributionControl
         >
