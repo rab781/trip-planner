@@ -182,7 +182,7 @@ export default function MapDisplay({
                                                 className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium rounded-full text-white"
                                                 style={{ backgroundColor: zoneColor }}
                                             >
-                                                📍 {destination.zone.name}
+                                                {destination.zone.name}
                                             </span>
                                         )}
                                         {destination.category && (
@@ -196,26 +196,22 @@ export default function MapDisplay({
                                     <div className="grid grid-cols-2 gap-2 mb-3 text-sm">
                                         {destination.min_price > 0 && (
                                             <div className="flex items-center gap-1.5 text-emerald-600 font-semibold">
-                                                <span>💰</span>
-                                                <span>Rp {Number(destination.min_price || 0).toLocaleString('id-ID')}</span>
+                                                <span>Tiket Rp {Number(destination.min_price || 0).toLocaleString('id-ID')}</span>
                                             </div>
                                         )}
                                         {destination.avg_duration_minutes && (
                                             <div className="flex items-center gap-1.5 text-gray-600">
-                                                <span>⏱️</span>
                                                 <span>{destination.avg_duration_minutes} menit</span>
                                             </div>
                                         )}
                                         {destination.rating > 0 && (
                                             <div className="flex items-center gap-1.5 text-amber-500">
-                                                <span>⭐</span>
-                                                <span className="font-medium">{destination.rating}</span>
+                                                <span className="font-medium">Rating {destination.rating}</span>
                                             </div>
                                         )}
                                         {destination.visitor_count > 0 && (
                                             <div className="flex items-center gap-1.5 text-gray-600">
-                                                <span>👥</span>
-                                                <span>{destination.visitor_count.toLocaleString('id-ID')}</span>
+                                                <span>{destination.visitor_count.toLocaleString('id-ID')} pengunjung</span>
                                             </div>
                                         )}
                                     </div>
@@ -236,7 +232,7 @@ export default function MapDisplay({
                                                     : 'bg-blue-500 text-white hover:from-blue-600 hover:to-blue-700 shadow-sm'
                                                 }`}
                                         >
-                                            {isSelected ? '✕ Hapus dari Itinerary' : '+ Tambah ke Itinerary'}
+                                            {isSelected ? 'Hapus dari rencana' : 'Tambah ke rencana'}
                                         </button>
                                     )}
                                 </div>

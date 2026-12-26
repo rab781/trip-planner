@@ -39,9 +39,6 @@ export default function DraggableList({
     if (items.length === 0) {
         return (
             <div className={`flex flex-col items-center justify-center py-16 px-4 border border-secondary bg-main rounded-card border-dashed border-2 border-secondary ${className}`}>
-                <div className="w-24 h-24 bg-secondary/40 rounded-full flex items-center justify-center mb-6 animate-float">
-                    <span className="text-5xl filter drop-shadow-sm">🗺️</span>
-                </div>
                 <h3 className="font-bold text-xl text-headline mb-2">Belum ada destinasi</h3>
                 <p className="text-sm text-paragraph text-center max-w-xs">
                     Pilih destinasi dari peta atau daftar untuk memulai merencanakan perjalananmu

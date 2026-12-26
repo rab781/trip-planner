@@ -1,305 +1,196 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, usePage } from '@inertiajs/react';
-import { useState, useEffect } from 'react';
-import RouteMark from '@/Components/RouteMark';
-import Card, { CardBody, CardFooter, CardHeader } from '@/Components/UI/Card';
-import {
-    ArrowRightIcon,
-    BriefcaseIcon,
-    CalendarDaysIcon,
-    MapIcon,
-    MapPinIcon,
-    PlusIcon,
-    UserCircleIcon,
-} from '@heroicons/react/24/outline';
+import { useEffect, useMemo, useState } from 'react';
 
-// Tautan yang tampil seperti tombol (sama dengan Welcome). Komponen Button hanya merender <button>.
-const linkButton =
-    'inline-flex h-10 items-center justify-center gap-2 rounded-control bg-button px-4 text-sm font-semibold text-button-text transition-colors duration-200 hover:bg-button/90 active:bg-button/80';
-const linkButtonLg =
-    'inline-flex h-12 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-control bg-button px-6 text-base font-semibold text-button-text transition-colors duration-200 hover:bg-button/90 active:bg-button/80';
-const linkGhost =
-    'inline-flex h-10 items-center gap-1.5 rounded-control px-3 text-sm font-semibold text-button transition-colors hover:bg-secondary/60 hover:text-headline';
+const primaryLink =
+    'inline-flex h-12 shrink-0 items-center justify-center whitespace-nowrap rounded-control bg-button px-6 text-base font-semibold text-button-text transition-colors duration-150 hover:bg-button/90 active:bg-button/80';
 
-const zones = [
-    { name: 'Lembang', desc: 'Alam dan kebun' },
-    { name: 'Ciwidey', desc: 'Kawah dan danau' },
-    { name: 'Dago', desc: 'Kuliner dan kafe' },
-    { name: 'Kota', desc: 'Belanja dan sejarah' },
-];
+const day = (value) => new Date(value);
+const startOfToday = () => {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    return d;
+};
+const dayCount = (a, b) => Math.round((day(b) - day(a)) / 86400000) + 1;
+const longDate = (value) =>
+    day(value).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' });
+const shortDate = (value) => day(value).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
 
-const tips = [
-    { title: 'Pilih hari weekday', desc: 'Harga tiket dan penginapan biasanya lebih murah di hari kerja.' },
-    { title: 'Kelompokkan per zona', desc: 'Kunjungi destinasi di zona yang sama untuk hemat transportasi.' },
-    { title: 'Beli tiket online', desc: 'Beberapa tempat wisata menawarkan diskon untuk pembelian online.' },
-];
+function countdown(start) {
+    const diff = Math.round((day(start) - startOfToday()) / 86400000);
+    if (diff > 1) return `${diff} hari lagi`;
+    if (diff === 1) return 'Besok';
+    if (diff === 0) return 'Hari ini';
+    return null;
+}
+
+function greeting() {
+    const hour = new Date().getHours();
+    if (hour < 11) return 'Selamat pagi';
+    if (hour < 15) return 'Selamat siang';
+    if (hour < 18) return 'Selamat sore';
+    return 'Selamat malam';
+}
 
 /**
- * Dashboard pengguna: ringkasan perjalanan, aksi cepat, dan status akun.
- * Data diambil dari /api/itineraries seperti sebelumnya.
+ * Dashboard: perjalanan terdekat di atas, semua rencana sebagai daftar.
+ * Data dari /api/itineraries.
  */
 export default function Dashboard() {
     const { auth } = usePage().props;
     const user = auth.user;
-    const [stats, setStats] = useState({ total_itineraries: 0, total_destinations: 0, upcoming_trips: 0 });
-    const [recentItineraries, setRecentItineraries] = useState([]);
-    const [isLoading, setIsLoading] = useState(true);
+    const [itineraries, setItineraries] = useState([]);
+    const [status, setStatus] = useState('loading'); // loading | ready | failed
 
     useEffect(() => {
-        fetchDashboardData();
+        let cancelled = false;
+        (async () => {
+            try {
+                const response = await fetch('/api/itineraries', {
+                    headers: {
+                        Accept: 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
+                    },
+                    credentials: 'same-origin',
+                });
+                if (!response.ok) throw new Error(String(response.status));
+                const result = await response.json();
+                if (!cancelled) {
+                    setItineraries(result.data || []);
+                    setStatus('ready');
+                }
+            } catch {
+                if (!cancelled) setStatus('failed');
+            }
+        })();
+        return () => {
+            cancelled = true;
+        };
     }, []);
 
-    const fetchDashboardData = async () => {
-        try {
-            const response = await fetch('/api/itineraries', {
-                headers: {
-                    'Accept': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
-                },
-                credentials: 'same-origin',
-            });
-
-            if (response.ok) {
-                const result = await response.json();
-                const itineraries = result.data || [];
-
-                setRecentItineraries(itineraries.slice(0, 3));
-
-                // Calculate stats
-                const upcoming = itineraries.filter(i => new Date(i.start_date) > new Date()).length;
-                const totalDestinations = itineraries.reduce((sum, i) => sum + (i.itinerary_items?.length || 0), 0);
-
-                setStats({
-                    total_itineraries: itineraries.length,
-                    total_destinations: totalDestinations,
-                    upcoming_trips: upcoming,
-                });
-            }
-        } catch (error) {
-            console.error('Error fetching dashboard data:', error);
-        } finally {
-            setIsLoading(false);
-        }
-    };
-
-    const formatDate = (dateString) => {
-        return new Date(dateString).toLocaleDateString('id-ID', {
-            day: 'numeric',
-            month: 'short',
-        });
-    };
-
-    const getDaysDiff = (start, end) => {
-        const startDate = new Date(start);
-        const endDate = new Date(end);
-        return Math.ceil((endDate - startDate) / (1000 * 60 * 60 * 24)) + 1;
-    };
-
-    // Greeting based on time of day
-    const getGreeting = () => {
-        const hour = new Date().getHours();
-        if (hour < 12) return 'Selamat Pagi';
-        if (hour < 17) return 'Selamat Siang';
-        return 'Selamat Malam';
-    };
-
-    const statItems = [
-        { label: 'Rencana', value: stats.total_itineraries, icon: BriefcaseIcon },
-        { label: 'Akan datang', value: stats.upcoming_trips, icon: CalendarDaysIcon },
-        { label: 'Destinasi', value: stats.total_destinations, icon: MapPinIcon },
-    ];
-
-    const quickActions = [
-        { href: route('itineraries.create'), icon: PlusIcon, label: 'Buat baru' },
-        { href: route('itineraries.index'), icon: BriefcaseIcon, label: 'Lihat semua' },
-        { href: '#explore', icon: MapIcon, label: 'Jelajahi' },
-        { href: '#tips', icon: CalendarDaysIcon, label: 'Tips hemat' },
-    ];
+    // Perjalanan terdekat yang belum lewat; jika tidak ada, rencana terbaru.
+    const { next, rest } = useMemo(() => {
+        const today = startOfToday();
+        const sorted = [...itineraries].sort((a, b) => day(a.start_date) - day(b.start_date));
+        const upcoming = sorted.find((i) => day(i.end_date) >= today);
+        const featured = upcoming ?? [...sorted].reverse()[0] ?? null;
+        return { next: featured, rest: sorted.filter((i) => i !== featured).reverse() };
+    }, [itineraries]);
 
     const verified = !!user?.email_verified_at;
+    const firstName = user?.name?.split(' ')[0] || 'Traveler';
 
     return (
         <AuthenticatedLayout>
             <Head title="Dashboard" />
 
-            <div className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
-                {/* Sapaan dan aksi utama */}
-                <section className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-                    <div className="max-w-2xl">
-                        <p className="text-sm text-paragraph">
-                            {getGreeting()}, {user?.name?.split(' ')[0] || 'Traveler'}
-                        </p>
-                        <h1 className="mt-1 text-h2 text-headline">Mau kemana hari ini?</h1>
-                        <p className="mt-2 text-paragraph">
-                            Rencanakan perjalanan ke Bandung. Pilih destinasi, atur jadwal,
-                            dan dapatkan estimasi biaya secara otomatis.
-                        </p>
-                    </div>
-                    <Link href={route('itineraries.create')} className={linkButtonLg}>
-                        <PlusIcon className="h-5 w-5" aria-hidden="true" />
-                        Buat rencana baru
+            <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+                <div className="flex flex-wrap items-end justify-between gap-6">
+                    <h1 className="font-display text-h1 font-semibold text-headline sm:text-[2.75rem]">
+                        {greeting()}, {firstName}
+                    </h1>
+                    <Link href={route('itineraries.create')} className={primaryLink}>
+                        Susun rencana baru
                     </Link>
-                </section>
+                </div>
 
-                {/* Ringkasan dan status akun */}
-                <section className="grid grid-cols-1 gap-6 lg:grid-cols-3" aria-label="Ringkasan">
-                    <Card className="lg:col-span-2">
-                        <CardHeader>
-                            <h2 className="text-h4 text-headline">Ringkasan perjalanan</h2>
-                        </CardHeader>
-                        <CardBody>
-                            <dl className="grid grid-cols-3 gap-4 text-center sm:gap-6">
-                                {statItems.map(({ label, value, icon: Icon }) => (
-                                    <div key={label} className="flex flex-col items-center rounded-control bg-background px-2 py-4">
-                                        <Icon className="mx-auto mb-2 h-5 w-5 text-button" aria-hidden="true" />
-                                        <dt className="order-last mt-1 text-sm text-paragraph">{label}</dt>
-                                        <dd className="font-display text-h3 tabular-nums text-headline">
-                                            {isLoading ? '–' : value}
-                                        </dd>
+                {!verified && (
+                    <p className="mt-6 border-l-4 border-accent bg-accent/15 px-4 py-3 text-sm text-headline">
+                        Email Anda belum diverifikasi. Buka tautan di email pendaftaran untuk mengaktifkan semua fitur.
+                    </p>
+                )}
+
+                {status === 'loading' && (
+                    <div className="mt-12 space-y-3" aria-busy="true" aria-label="Memuat rencana">
+                        <div className="h-28 rounded-card bg-secondary/60 motion-safe:animate-pulse" />
+                        <div className="h-12 rounded-card bg-secondary/40 motion-safe:animate-pulse" />
+                        <div className="h-12 rounded-card bg-secondary/40 motion-safe:animate-pulse" />
+                    </div>
+                )}
+
+                {status === 'failed' && (
+                    <div className="mt-12 border-y border-secondary py-8" role="alert">
+                        <p className="font-display text-xl font-semibold text-headline">Rencana belum bisa dimuat</p>
+                        <p className="mt-1 text-paragraph">Periksa koneksi Anda, lalu muat ulang halaman ini.</p>
+                    </div>
+                )}
+
+                {status === 'ready' && !next && (
+                    <div className="mt-12 border-y border-secondary py-12">
+                        <p className="font-display text-2xl font-semibold text-headline">Belum ada rencana</p>
+                        <p className="mt-2 max-w-md text-paragraph">
+                            Pilih jumlah hari, budget, dan minat. Serute menyusun jadwalnya dan menghitung biayanya.
+                        </p>
+                        <Link href={route('itineraries.create')} className={`${primaryLink} mt-6`}>
+                            Susun rencana pertama
+                        </Link>
+                    </div>
+                )}
+
+                {status === 'ready' && next && (
+                    <>
+                        <section className="mt-12" aria-labelledby="next-heading">
+                            <h2 id="next-heading" className="text-sm font-medium text-paragraph">
+                                {countdown(next.start_date) ? 'Perjalanan berikutnya' : 'Rencana terbaru'}
+                            </h2>
+                            <Link
+                                href={route('itineraries.show', next.id)}
+                                className="group mt-3 block rounded-card bg-[#0b1219] px-5 py-6 text-[#e9eef3] transition-colors hover:bg-[#0f1a24] sm:px-8 sm:py-8"
+                            >
+                                <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+                                    <div className="min-w-0">
+                                        <p className="num font-display text-3xl font-semibold text-accent sm:text-5xl">
+                                            {countdown(next.start_date) ?? shortDate(next.start_date)}
+                                        </p>
+                                        <p className="mt-3 truncate font-display text-xl font-semibold text-white sm:text-3xl">
+                                            {next.title}
+                                        </p>
                                     </div>
-                                ))}
-                            </dl>
-                        </CardBody>
-                    </Card>
-
-                    <Card>
-                        <CardHeader>
-                            <h2 className="text-h4 text-headline">Akun</h2>
-                        </CardHeader>
-                        <CardBody className="space-y-3">
-                            <div className="flex items-center gap-3">
-                                <UserCircleIcon className="h-10 w-10 shrink-0 text-paragraph" aria-hidden="true" />
-                                <div className="min-w-0">
-                                    <p className="truncate font-semibold text-headline">{user?.name}</p>
-                                    <p className="truncate text-sm text-paragraph">{user?.email}</p>
+                                    <p className="text-sm text-[#98a7b5] sm:text-right">
+                                        <span className="block">{longDate(next.start_date)}</span>
+                                        <span className="num block">
+                                            {dayCount(next.start_date, next.end_date)} hari, {next.city?.name || 'Bandung'}
+                                        </span>
+                                    </p>
                                 </div>
-                            </div>
-                            <p className={`text-sm font-medium ${verified ? 'text-green-800 dark:text-green-300' : 'text-highlight'}`}>
-                                {verified ? 'Email sudah terverifikasi' : 'Email belum terverifikasi'}
-                            </p>
-                        </CardBody>
-                        <CardFooter>
-                            <Link href={route('profile.edit')} className={linkGhost}>
-                                Kelola profil
-                                <ArrowRightIcon className="h-4 w-4" aria-hidden="true" />
+                                <p className="mt-6 text-sm font-semibold text-white underline decoration-white/40 underline-offset-4 group-hover:decoration-white">
+                                    Buka rencana
+                                </p>
                             </Link>
-                        </CardFooter>
-                    </Card>
-                </section>
+                        </section>
 
-                {/* Aksi cepat */}
-                <nav aria-label="Aksi cepat" className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-                    {quickActions.map(({ href, icon: Icon, label }) => (
-                        <Link
-                            key={label}
-                            href={href}
-                            className="group flex min-h-[64px] items-center gap-3 rounded-card border border-secondary bg-main p-4 shadow-sm transition-colors duration-200 hover:border-button"
-                        >
-                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-secondary text-button">
-                                <Icon className="h-5 w-5" aria-hidden="true" />
-                            </span>
-                            <span className="text-sm font-semibold text-headline">{label}</span>
-                        </Link>
-                    ))}
-                </nav>
-
-                {/* Rencana terbaru */}
-                <section aria-labelledby="recent-heading">
-                    <div className="mb-4 flex items-center justify-between gap-4">
-                        <h2 id="recent-heading" className="text-h4 text-headline">Rencana terbaru</h2>
-                        <Link href={route('itineraries.index')} className={linkGhost}>
-                            Lihat semua
-                            <ArrowRightIcon className="h-4 w-4" aria-hidden="true" />
-                        </Link>
-                    </div>
-
-                    {isLoading ? (
-                        <div className="grid grid-cols-1 gap-6 md:grid-cols-3" aria-busy="true">
-                            {[1, 2, 3].map((i) => (
-                                <Card key={i} className="motion-safe:animate-pulse">
-                                    <CardBody className="space-y-3">
-                                        <div className="h-4 w-1/3 rounded bg-secondary" />
-                                        <div className="h-5 w-3/4 rounded bg-secondary" />
-                                        <div className="h-4 w-1/2 rounded bg-secondary" />
-                                    </CardBody>
-                                </Card>
-                            ))}
-                        </div>
-                    ) : recentItineraries.length === 0 ? (
-                        <Card>
-                            <CardBody className="flex flex-col items-center text-center">
-                                <RouteMark className="mb-5 h-14 w-14" />
-                                <h3 className="text-h4 text-headline">Belum ada rencana</h3>
-                                <p className="mb-6 mt-2 max-w-sm text-paragraph">Pilih jumlah hari dan budget, lalu Serute menyusun jadwal dan menghitung biayanya.</p>
-                                <Link href={route('itineraries.create')} className={linkButton}>
-                                    <PlusIcon className="h-5 w-5" aria-hidden="true" />
-                                    Buat rencana
-                                </Link>
-                            </CardBody>
-                        </Card>
-                    ) : (
-                        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-                            {recentItineraries.map((itinerary) => (
-                                <Link
-                                    key={itinerary.id}
-                                    href={route('itineraries.show', itinerary.id)}
-                                    className="group block rounded-card"
-                                >
-                                    <Card className="h-full transition-colors duration-200 group-hover:border-button">
-                                        <CardBody className="space-y-3">
-                                            <span className="inline-flex h-7 items-center rounded-full bg-secondary px-3 text-xs font-medium text-headline">
-                                                {itinerary.city?.name || 'Bandung'}
-                                            </span>
-                                            <h3 className="truncate text-base font-semibold text-headline group-hover:text-button">
-                                                {itinerary.title}
-                                            </h3>
-                                            <p className="flex flex-wrap items-center gap-2 text-sm text-paragraph">
-                                                <CalendarDaysIcon className="h-4 w-4" aria-hidden="true" />
-                                                <span>{formatDate(itinerary.start_date)}</span>
-                                                <span aria-hidden="true">•</span>
-                                                <span>{getDaysDiff(itinerary.start_date, itinerary.end_date)} hari</span>
-                                            </p>
-                                        </CardBody>
-                                    </Card>
-                                </Link>
-                            ))}
-                        </div>
-                    )}
-                </section>
-
-                {/* Destinasi populer */}
-                <section id="explore" aria-labelledby="explore-heading">
-                    <h2 id="explore-heading" className="mb-4 text-h4 text-headline">Zona populer di Bandung</h2>
-                    <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-                        {zones.map((zone) => (
-                            <Card key={zone.name}>
-                                <CardBody className="py-4">
-                                    <h3 className="font-semibold text-headline">{zone.name}</h3>
-                                    <p className="mt-1 text-sm text-paragraph">{zone.desc}</p>
-                                </CardBody>
-                            </Card>
-                        ))}
-                    </div>
-                </section>
-
-                {/* Tips */}
-                <section id="tips" aria-labelledby="tips-heading">
-                    <Card>
-                        <CardHeader>
-                            <h2 id="tips-heading" className="text-h4 text-headline">Tips hemat perjalanan</h2>
-                        </CardHeader>
-                        <CardBody>
-                            <ul className="grid gap-4 sm:grid-cols-3">
-                                {tips.map((tip) => (
-                                    <li key={tip.title} className="rounded-control bg-background p-4">
-                                        <h3 className="font-semibold text-headline">{tip.title}</h3>
-                                        <p className="mt-1 text-sm text-paragraph">{tip.desc}</p>
-                                    </li>
-                                ))}
-                            </ul>
-                        </CardBody>
-                    </Card>
-                </section>
+                        {rest.length > 0 && (
+                            <section className="mt-12" aria-labelledby="all-heading">
+                                <div className="flex items-baseline justify-between gap-4 border-b-2 border-headline pb-2">
+                                    <h2 id="all-heading" className="font-display text-lg font-semibold text-headline">
+                                        Rencana lainnya
+                                    </h2>
+                                    <Link href={route('itineraries.index')} className="text-sm font-semibold text-button hover:underline">
+                                        Lihat semua
+                                    </Link>
+                                </div>
+                                <ul className="divide-y divide-secondary">
+                                    {rest.slice(0, 6).map((itinerary) => (
+                                        <li key={itinerary.id}>
+                                            <Link
+                                                href={route('itineraries.show', itinerary.id)}
+                                                className="grid grid-cols-[1fr_auto] items-baseline gap-x-6 gap-y-0.5 py-4 transition-colors hover:bg-secondary/40 sm:grid-cols-[9rem_1fr_auto] sm:px-2"
+                                            >
+                                                <span className="num col-span-2 text-sm text-paragraph sm:col-span-1">
+                                                    {shortDate(itinerary.start_date)}
+                                                </span>
+                                                <span className="truncate font-semibold text-headline">{itinerary.title}</span>
+                                                <span className="num text-sm text-paragraph">
+                                                    {dayCount(itinerary.start_date, itinerary.end_date)} hari
+                                                </span>
+                                            </Link>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </section>
+                        )}
+                    </>
+                )}
             </div>
         </AuthenticatedLayout>
     );
