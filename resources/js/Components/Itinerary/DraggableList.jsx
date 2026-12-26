@@ -38,12 +38,12 @@ export default function DraggableList({
 
     if (items.length === 0) {
         return (
-            <div className={`flex flex-col items-center justify-center py-16 px-4 glass-card rounded-2xl border-dashed border-2 border-gray-200 dark:border-gray-700 ${className}`}>
-                <div className="w-24 h-24 bg-gray-50 dark:bg-gray-800 rounded-full flex items-center justify-center mb-6 animate-float">
+            <div className={`flex flex-col items-center justify-center py-16 px-4 border border-secondary bg-main rounded-card border-dashed border-2 border-secondary ${className}`}>
+                <div className="w-24 h-24 bg-secondary/40 rounded-full flex items-center justify-center mb-6 animate-float">
                     <span className="text-5xl filter drop-shadow-sm">🗺️</span>
                 </div>
-                <h3 className="font-bold text-xl text-gray-900 dark:text-white mb-2">Belum ada destinasi</h3>
-                <p className="text-sm text-gray-500 dark:text-gray-400 text-center max-w-xs">
+                <h3 className="font-bold text-xl text-headline mb-2">Belum ada destinasi</h3>
+                <p className="text-sm text-paragraph text-center max-w-xs">
                     Pilih destinasi dari peta atau daftar untuk memulai merencanakan perjalananmu
                 </p>
             </div>
@@ -57,7 +57,7 @@ export default function DraggableList({
                     <div
                         ref={provided.innerRef}
                         {...provided.droppableProps}
-                        className={`space-y-1 ${snapshot.isDraggingOver ? 'bg-teal-50/30 dark:bg-teal-900/10 rounded-2xl p-2 transition-all duration-300 ring-2 ring-teal-200/50' : ''
+                        className={`space-y-1 ${snapshot.isDraggingOver ? 'bg-brand-50/30 dark:bg-brand-900/10 rounded-card p-2 transition-all duration-300 ring-2 ring-brand-200/50' : ''
                             } ${className}`}
                     >
                         {items.map((item, index) => (
@@ -98,8 +98,8 @@ export default function DraggableList({
 
                         {/* Drop zone indicator */}
                         {snapshot.isDraggingOver && (
-                            <div className="h-24 border-2 border-dashed border-teal-300 dark:border-teal-700 rounded-2xl bg-teal-50/50 dark:bg-teal-900/20 flex items-center justify-center animate-pulse">
-                                <span className="text-sm text-teal-600 dark:text-teal-400 font-bold bg-white/50 dark:bg-gray-800/50 px-4 py-2 rounded-full backdrop-blur-sm">
+                            <div className="h-24 border-2 border-dashed border-brand-300 dark:border-brand-700 rounded-card bg-brand-50/50 dark:bg-brand-900/20 flex items-center justify-center animate-pulse">
+                                <span className="text-sm text-brand-600 dark:text-brand-400 font-bold bg-white/50 dark:bg-gray-800/50 px-4 py-2 rounded-full backdrop-blur-sm">
                                     Lepas di sini untuk memindahkan
                                 </span>
                             </div>

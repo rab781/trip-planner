@@ -3,7 +3,7 @@ import { useState } from 'react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import Alert from '@/Components/UI/Alert';
 import Card, { CardBody, CardFooter } from '@/Components/UI/Card';
-import EmptyStateIllustration from '@/Components/Illustrations/EmptyStateIllustration';
+import RouteMark from '@/Components/RouteMark';
 import { PlusIcon, MapPinIcon, CalendarDaysIcon, TruckIcon, UsersIcon, TrashIcon } from '@heroicons/react/24/outline';
 
 // Tautan yang tampil seperti tombol (sama dengan Dashboard dan Welcome).
@@ -86,12 +86,10 @@ export default function Index({ itineraries = [] }) {
                 {itineraries.length === 0 ? (
                     <Card className="mx-auto max-w-2xl">
                         <CardBody className="flex flex-col items-center py-10 text-center">
-                            <div className="mb-6 w-48 max-w-full">
-                                <EmptyStateIllustration />
-                            </div>
+                            <RouteMark className="mb-5 h-14 w-14" />
                             <h2 className="text-h4 text-headline">Belum ada rencana perjalanan</h2>
                             <p className="mb-6 mt-2 max-w-md text-paragraph">
-                                Mulai susun itinerary ke Bandung sekarang juga.
+                                Pilih jumlah hari dan budget, lalu Serute menyusun jadwal dan menghitung biayanya.
                             </p>
                             <Link href={route('itineraries.create')} className={linkButtonLg}>
                                 <PlusIcon className="h-5 w-5" aria-hidden="true" />
@@ -144,7 +142,7 @@ export default function Index({ itineraries = [] }) {
                                                 </li>
                                                 <li className="flex items-center gap-2 lowercase">
                                                     <TruckIcon className="h-4 w-4 shrink-0 text-paragraph" aria-hidden="true" />
-                                                    {itinerary.transportation_preference?.toLowerCase()}
+                                                    {({ car: 'Mobil', motorcycle: 'Motor', motor: 'Motor' })[itinerary.transportation_preference?.toLowerCase()] ?? itinerary.transportation_preference}
                                                 </li>
                                             </ul>
                                         </CardBody>
@@ -180,7 +178,7 @@ export default function Index({ itineraries = [] }) {
                                         <PlusIcon className="h-5 w-5" aria-hidden="true" />
                                     </span>
                                     <span className="font-semibold text-headline">Buat rencana baru</span>
-                                    <span className="text-sm text-paragraph">Mulai dari nol atau gunakan AI generator</span>
+                                    <span className="text-sm text-paragraph">Susun otomatis dari preferensi Anda</span>
                                 </Link>
                             </li>
                         </ul>

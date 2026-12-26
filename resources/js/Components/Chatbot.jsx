@@ -144,7 +144,7 @@ export default function Chatbot() {
                 aria-expanded={isOpen}
                 aria-controls={chatWindowId}
                 aria-label={isOpen ? 'Tutup chat' : 'Buka chat'}
-                className="fixed bottom-6 right-6 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-button text-button-text shadow-sm transition-colors duration-200 hover:bg-button/90 motion-safe:hover:scale-105"
+                className="fixed bottom-6 right-6 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-button text-button-text shadow-sm transition-colors duration-200 hover:bg-button/90 motion-safe:"
             >
                 {isOpen ? (
                     <XMarkIcon className="h-6 w-6" aria-hidden="true" />
@@ -186,7 +186,7 @@ export default function Chatbot() {
                             className={`flex ${message.sender === 'user' ? 'justify-end' : 'justify-start'}`}
                         >
                             <div
-                                className={`max-w-[80%] rounded-2xl px-4 py-2.5 ${
+                                className={`max-w-[80%] rounded-card px-4 py-2.5 ${
                                     message.sender === 'user'
                                         ? 'bg-button text-button-text'
                                         : 'border border-secondary bg-main text-headline shadow-sm'
@@ -207,7 +207,7 @@ export default function Chatbot() {
 
                     {isTyping && (
                         <div className="flex justify-start">
-                            <div className="rounded-2xl border border-secondary bg-main px-4 py-3 shadow-sm">
+                            <div className="rounded-card border border-secondary bg-main px-4 py-3 shadow-sm">
                                 <div className="flex space-x-2" role="status" aria-label="Andi sedang mengetik">
                                     <div className="h-2 w-2 rounded-full bg-paragraph motion-safe:animate-bounce" style={{ animationDelay: '0ms' }}></div>
                                     <div className="h-2 w-2 rounded-full bg-paragraph motion-safe:animate-bounce" style={{ animationDelay: '150ms' }}></div>

@@ -1,4 +1,4 @@
-import ApplicationLogo from '@/Components/ApplicationLogo';
+import Wordmark from '@/Components/Wordmark';
 import Dropdown from '@/Components/Dropdown';
 import NavLink from '@/Components/NavLink';
 import ResponsiveNavLink from '@/Components/ResponsiveNavLink';
@@ -21,12 +21,7 @@ export default function AuthenticatedLayout({ header, children }) {
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <div className="flex h-16 items-center justify-between">
                         <div className="flex items-center">
-                            <Link
-                                href="/"
-                                className="flex shrink-0 items-center rounded-control"
-                            >
-                                <ApplicationLogo className="block h-9 w-auto fill-current text-button transition-transform duration-300 hover:scale-105" />
-                            </Link>
+                            <Wordmark />
 
                             <div className="hidden sm:-my-px sm:ms-10 sm:flex sm:space-x-8">
                                 <NavLink

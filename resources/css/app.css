@@ -1,154 +1,95 @@
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 /* ========================================
-   CUSTOM ANIMATIONS & UTILITIES
-   ======================================== */
-
-/* ========================================
-   DESIGN TOKENS (sumber nilai warna semantik)
-   Format: "R G B". Dipakai lewat tailwind.config.js.
+   TOKEN WARNA (sumber nilai semantik)
+   Format "R G B", dipakai lewat tailwind.config.js.
+   Palet: kabut pagi, tinta hutan, hijau teh, belerang kawah.
    ======================================== */
 :root {
-    --c-bg: 253 251 247;          /* #fdfbf7 */
-    --c-surface: 255 255 255;     /* #ffffff */
-    --c-headline: 15 23 42;       /* #0f172a, kontras 17:1 di --c-bg */
-    --c-paragraph: 71 85 105;     /* #475569, kontras 7:1 di --c-bg */
-    --c-button: 15 118 110;       /* #0f766e brand teal */
-    --c-button-text: 255 255 255; /* putih di teal: 5.4:1 */
-    --c-secondary: 231 236 242;   /* #e7ecf2 */
-    --c-highlight: 180 83 9;      /* #b45309 emas gelap untuk teks: 5:1 */
+    --c-bg: 238 242 236;          /* #eef2ec kabut */
+    --c-surface: 251 252 248;     /* #fbfcf8 kertas */
+    --c-headline: 20 37 31;       /* #14251f tinta hutan, kontras 14:1 di --c-bg */
+    --c-paragraph: 68 83 76;      /* #44534c, kontras 7:1 di --c-bg */
+    --c-button: 31 90 67;         /* #1f5a43 hijau teh */
+    --c-button-text: 251 252 248; /* kertas di atas hijau: 8:1 */
+    --c-secondary: 211 220 210;   /* #d3dcd2 garis dan latar redup */
+    --c-highlight: 138 100 25;    /* #8a6419 belerang gelap untuk teks: 5,2:1 */
     --c-tertiary: 185 28 28;      /* #b91c1c merah */
 }
 
 .dark {
-    --c-bg: 15 23 42;             /* #0f172a */
-    --c-surface: 30 41 59;        /* #1e293b */
-    --c-headline: 241 245 249;    /* #f1f5f9 */
-    --c-paragraph: 148 163 184;   /* #94a3b8, kontras 5.6:1 di surface */
-    --c-button: 45 212 191;       /* #2dd4bf: teks teal terang di gelap */
-    --c-button-text: 15 23 42;    /* gelap di atas teal terang: 9:1 */
-    --c-secondary: 51 65 85;      /* #334155 */
-    --c-highlight: 251 191 36;    /* #fbbf24 */
+    --c-bg: 14 26 22;             /* #0e1a16 */
+    --c-surface: 21 37 31;        /* #15251f */
+    --c-headline: 234 240 234;    /* #eaf0ea */
+    --c-paragraph: 157 175 165;   /* #9dafa5, kontras 6,6:1 di surface */
+    --c-button: 143 209 169;      /* #8fd1a9 hijau muda di gelap */
+    --c-button-text: 14 26 22;    /* gelap di atas hijau muda: 9:1 */
+    --c-secondary: 40 60 52;      /* #283c34 */
+    --c-highlight: 226 185 59;    /* #e2b93b belerang */
     --c-tertiary: 248 113 113;    /* #f87171 */
 }
 
 @layer base {
-    /* Smooth scrolling */
-    html {
-        scroll-behavior: smooth;
-    }
-
     /* Fokus keyboard selalu terlihat (WCAG 2.4.7) */
     :focus-visible {
         outline: 2px solid rgb(var(--c-button));
         outline-offset: 2px;
     }
 
-    /* Body styling */
     body {
-        @apply bg-background text-paragraph transition-colors duration-300 font-sans antialiased;
+        @apply bg-background text-paragraph font-sans antialiased;
+        font-feature-settings: 'tnum' 0;
     }
 
     h1, h2, h3, h4, h5, h6 {
-        @apply font-display text-headline-light dark:text-headline-dark font-bold tracking-tight;
-    }
-}
-
-@layer components {
-    /* ========================================
-       ANIMATION UTILITIES
-       ======================================== */
-    
-    /* Reveal on scroll - initial state */
-    .reveal-on-scroll {
-        opacity: 0;
-        transform: translateY(30px);
-        transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        @apply font-display font-semibold text-headline;
     }
 
-    .reveal-on-scroll.revealed {
-        opacity: 1;
-        transform: translateY(0);
-    }
-
-    /* ========================================
-       HOVER EFFECTS
-       ======================================== */
-    
-    /* Card hover lift effect */
-    .hover-lift {
-        @apply transition-all duration-300 ease-out;
-    }
-
-    .hover-lift:hover {
-        transform: translateY(-8px);
-        @apply shadow-card-hover;
-    }
-
-    /* Button hover glow */
-    .hover-glow-brand {
-        @apply transition-all duration-300;
-    }
-
-    .hover-glow-brand:hover {
-        @apply shadow-glow-brand;
-    }
-
-    /* Scale on hover */
-    .hover-scale {
-        @apply transition-transform duration-300 cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-
-    .hover-scale:hover {
-        transform: scale(1.05);
-    }
-
-    /* ========================================
-       GRADIENT BACKGROUNDS
-       ======================================== */
-    
-    /* Animated gradient button */
-    .gradient-brand-animated {
-        background: linear-gradient(135deg, #0d9488, #14b8a6, #0f766e, #0d9488);
-        background-size: 300% 300%;
-        animation: gradientShift 6s ease infinite;
-    }
-
-    .gradient-hero {
-        @apply bg-gradient-to-br from-brand-50 via-white to-accent-50 dark:from-background-dark dark:via-brand-950/20 dark:to-background-dark;
-    }
-
-    /* ========================================
-       GLASSMORPHISM
-       ======================================== */
-    
-    .glass {
-        @apply bg-surface-light/80 dark:bg-surface-dark/80 backdrop-blur-md border border-white/20 dark:border-white/10;
-    }
-    
-    .glass-card {
-        @apply bg-white/70 dark:bg-gray-900/60 backdrop-blur-xl border border-white/50 dark:border-gray-700/50 shadow-card;
-    }
-
-    /* ========================================
-       FOOTPRINTS ANIMATION
-       ======================================== */
-    
-    .footprint {
-        opacity: 0;
-        transform: scale(0.5);
-        animation: footprintAppear 0.5s forwards;
-    }
-
-    @keyframes footprintAppear {
-        to {
-            opacity: 1;
-            transform: scale(1);
+    /* Gulir halus hanya untuk pengguna yang tidak membatasi gerak */
+    @media (prefers-reduced-motion: no-preference) {
+        html {
+            scroll-behavior: smooth;
         }
     }
 }
 
+@layer components {
+    /* Angka rupiah dan jam: lebar sama agar sejajar di kolom */
+    .num {
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* Latar placeholder per zona saat destinasi belum punya foto */
+    .photo-fallback {
+        background-image: repeating-linear-gradient(
+            135deg,
+            rgb(var(--c-secondary) / 0.55) 0 1px,
+            transparent 1px 9px
+        );
+    }
+}
+
+/* Kata hasil pemecahan judul (SplitText) perlu inline-block agar bisa digeser. */
+.intro-word {
+    display: inline-block;
+}
+
+/* Gerak halaman utama. Elemen disembunyikan hanya selama skrip menyiapkan
+   animasi (atribut dipasang sebelum cat pertama, dilepas saat siap). */
+[data-motion='pending'] [data-intro] {
+    opacity: 0;
+}
+
+/* Garis rute berjalan (RouteMark animated). Diam bila gerak dibatasi. */
+@media (prefers-reduced-motion: no-preference) {
+    .route-march {
+        animation: route-march 1.2s linear infinite;
+    }
+}
+@keyframes route-march {
+    to {
+        stroke-dashoffset: -10;
+    }
+}

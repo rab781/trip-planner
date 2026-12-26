@@ -160,16 +160,16 @@ export default function DestinationReplacementModal({
                             leaveFrom="opacity-100 scale-100"
                             leaveTo="opacity-0 scale-95"
                         >
-                            <Dialog.Panel className="w-full max-w-2xl transform overflow-hidden rounded-3xl glass-card border border-white/20 shadow-2xl transition-all">
+                            <Dialog.Panel className="w-full max-w-2xl transform overflow-hidden rounded-card border border-secondary bg-main border border-white/20 shadow-sm transition-all">
                                 {/* Header */}
-                                <div className="px-6 py-5 border-b border-gray-100 dark:border-gray-700 bg-white/50 dark:bg-gray-800/50 flex items-center justify-between">
+                                <div className="px-6 py-5 border-b border-secondary bg-white/50 dark:bg-gray-800/50 flex items-center justify-between">
                                     <div>
-                                        <Dialog.Title className="text-xl font-bold text-gray-900 dark:text-white">
+                                        <Dialog.Title className="text-xl font-bold text-headline">
                                             Ganti Destinasi
                                         </Dialog.Title>
-                                        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 flex items-center gap-2">
+                                        <p className="text-sm text-paragraph mt-1 flex items-center gap-2">
                                             <span>Mengganti:</span>
-                                            <span className="font-semibold px-2 py-0.5 bg-gray-100 dark:bg-gray-700 rounded-md text-gray-800 dark:text-gray-200">
+                                            <span className="font-semibold px-2 py-0.5 bg-secondary/60 rounded-md text-gray-800 dark:text-gray-200">
                                                 {destination.name}
                                             </span>
                                         </p>
@@ -184,9 +184,9 @@ export default function DestinationReplacementModal({
 
                                 {/* Tabs */}
                                 <Tab.Group selectedIndex={selectedTab} onChange={setSelectedTab}>
-                                    <Tab.List className="flex border-b border-gray-100 dark:border-gray-700">
+                                    <Tab.List className="flex border-b border-secondary">
                                         <Tab className={({ selected }) => `flex-1 py-4 px-4 text-sm font-semibold transition-all relative overflow-hidden ${selected
-                                                ? 'text-teal-600 dark:text-teal-400 bg-teal-50/50 dark:bg-teal-900/20'
+                                                ? 'text-brand-600 dark:text-brand-400 bg-brand-50/50 dark:bg-brand-900/20'
                                                 : 'text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800/50'
                                             }`}>
                                             {({ selected }) => (
@@ -196,23 +196,23 @@ export default function DestinationReplacementModal({
                                                         Pilih Manual
                                                     </div>
                                                     {selected && (
-                                                        <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-teal-600 dark:bg-teal-400" />
+                                                        <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-brand-600 dark:bg-brand-400" />
                                                     )}
                                                 </>
                                             )}
                                         </Tab>
                                         <Tab className={({ selected }) => `flex-1 py-4 px-4 text-sm font-semibold transition-all relative overflow-hidden ${selected
-                                                ? 'text-purple-600 dark:text-purple-400 bg-purple-50/50 dark:bg-purple-900/20'
+                                                ? 'text-brand-600 dark:text-brand-400 bg-brand-50/50 dark:bg-brand-900/20'
                                                 : 'text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800/50'
                                             }`}>
                                             {({ selected }) => (
                                                 <>
                                                     <div className="flex items-center justify-center gap-2 relative z-10">
                                                         <SparklesIcon className="w-5 h-5" />
-                                                        Minta Saran AI
+                                                        Cari pengganti
                                                     </div>
                                                     {selected && (
-                                                        <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-purple-600 dark:bg-purple-400" />
+                                                        <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-brand-600 dark:bg-brand-400" />
                                                     )}
                                                 </>
                                             )}
@@ -225,13 +225,13 @@ export default function DestinationReplacementModal({
                                             {/* Search & Filter */}
                                             <div className="flex gap-4 mb-6">
                                                 <div className="flex-1 relative group">
-                                                    <MagnifyingGlassIcon className="w-5 h-5 absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-teal-600 transition-colors" />
+                                                    <MagnifyingGlassIcon className="w-5 h-5 absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-brand-600 transition-colors" />
                                                     <input
                                                         type="text"
                                                         placeholder="Cari destinasi..."
                                                         value={searchQuery}
                                                         onChange={(e) => setSearchQuery(e.target.value)}
-                                                        className="w-full pl-11 pr-4 py-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all text-sm"
+                                                        className="w-full pl-11 pr-4 py-3 bg-main border border-secondary rounded-xl focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all text-sm"
                                                     />
                                                 </div>
                                                 <div className="relative">
@@ -239,7 +239,7 @@ export default function DestinationReplacementModal({
                                                     <select
                                                         value={selectedCategory}
                                                         onChange={(e) => setSelectedCategory(e.target.value)}
-                                                        className="pl-11 pr-8 py-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 transition-all text-sm appearance-none cursor-pointer"
+                                                        className="pl-11 pr-8 py-3 bg-main border border-secondary rounded-xl focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all text-sm appearance-none cursor-pointer"
                                                     >
                                                         <option value="">Semua Kategori</option>
                                                         {categories.map(cat => (
@@ -253,13 +253,13 @@ export default function DestinationReplacementModal({
                                             <div className="max-h-[320px] overflow-y-auto pr-2 space-y-3 custom-scrollbar">
                                                 {isLoadingManual ? (
                                                     <div className="flex flex-col items-center justify-center py-12 text-gray-400">
-                                                        <div className="w-10 h-10 border-4 border-teal-200 border-t-teal-600 rounded-full animate-spin mb-3"></div>
+                                                        <div className="w-10 h-10 border-4 border-brand-200 border-t-brand-600 rounded-full animate-spin mb-3"></div>
                                                         <span className="text-sm font-medium">Memuat destinasi...</span>
                                                     </div>
                                                 ) : filteredDestinations.length === 0 ? (
-                                                    <div className="text-center py-12 border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-2xl">
+                                                    <div className="text-center py-12 border-2 border-dashed border-secondary rounded-card">
                                                         <MapPinIcon className="w-12 h-12 mx-auto text-gray-300 dark:text-gray-600 mb-3" />
-                                                        <p className="text-gray-900 dark:text-white font-medium">Tidak ada destinasi ditemukan</p>
+                                                        <p className="text-headline font-medium">Tidak ada destinasi ditemukan</p>
                                                         <p className="text-sm text-gray-500">Coba kata kunci lain atau ubah filter kategori</p>
                                                     </div>
                                                 ) : (
@@ -267,12 +267,12 @@ export default function DestinationReplacementModal({
                                                         <button
                                                             key={dest.id}
                                                             onClick={() => handleSelect(dest)}
-                                                            className="w-full p-3 bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 hover:border-teal-300 dark:hover:border-teal-700 hover:shadow-md rounded-xl text-left transition-all group"
+                                                            className="w-full p-3 bg-main border border-secondary hover:border-brand-300 dark:hover:border-brand-700 hover:shadow-md rounded-xl text-left transition-all group"
                                                         >
                                                             <div className="flex items-start gap-4">
-                                                                <div className="w-16 h-16 bg-gray-100 dark:bg-gray-700 rounded-lg overflow-hidden flex-shrink-0 relative">
+                                                                <div className="w-16 h-16 bg-secondary/60 rounded-lg overflow-hidden flex-shrink-0 relative">
                                                                     {dest.image_url ? (
-                                                                        <img src={dest.image_url} alt={dest.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
+                                                                        <img src={dest.image_url} alt={dest.name} className="w-full h-full object-cover group- transition-transform duration-500" />
                                                                     ) : (
                                                                         <div className="flex items-center justify-center w-full h-full text-gray-400">
                                                                             <MapPinIcon className="w-6 h-6" />
@@ -281,14 +281,14 @@ export default function DestinationReplacementModal({
                                                                 </div>
                                                                 <div className="flex-1 min-w-0 py-0.5">
                                                                     <div className="flex justify-between items-start">
-                                                                        <h4 className="font-bold text-gray-900 dark:text-white truncate group-hover:text-teal-600 transition-colors">{dest.name}</h4>
-                                                                        <span className="text-sm font-bold text-teal-600 dark:text-teal-400">
+                                                                        <h4 className="font-bold text-headline truncate group-hover:text-brand-600 transition-colors">{dest.name}</h4>
+                                                                        <span className="text-sm font-bold text-brand-600 dark:text-brand-400">
                                                                             Rp {Number(dest.ticketVariants?.[0]?.price || 0).toLocaleString('id-ID')}
                                                                         </span>
                                                                     </div>
 
                                                                     <div className="flex items-center gap-2 text-xs text-gray-500 mt-1">
-                                                                        <span className="bg-gray-100 dark:bg-gray-700 px-2 py-0.5 rounded-md">{dest.zone?.name}</span>
+                                                                        <span className="bg-secondary/60 px-2 py-0.5 rounded-md">{dest.zone?.name}</span>
                                                                         {dest.rating > 0 && (
                                                                             <span className="flex items-center gap-1 text-amber-600">
                                                                                 <StarIcon className="w-3 h-3 fill-current" />
@@ -320,16 +320,16 @@ export default function DestinationReplacementModal({
                                                             onChange={(e) => setAiReason(e.target.value)}
                                                             placeholder="Contoh: Terlalu mahal, ingin wisata alam yang sejuk, atau cari tempat makan..."
                                                             rows={3}
-                                                            className="w-full pl-4 pr-4 py-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 resize-none transition-all text-sm shadow-sm"
+                                                            className="w-full pl-4 pr-4 py-3 bg-main border border-secondary rounded-xl focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 resize-none transition-all text-sm shadow-sm"
                                                         />
-                                                        <SparklesIcon className="absolute right-3 bottom-3 w-5 h-5 text-purple-400 opacity-50" />
+                                                        <SparklesIcon className="absolute right-3 bottom-3 w-5 h-5 text-brand-400 opacity-50" />
                                                     </div>
                                                 </div>
 
                                                 <button
                                                     onClick={handleGetAiSuggestions}
                                                     disabled={isLoadingAi || !aiReason.trim()}
-                                                    className="w-full py-3.5 bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-xl font-bold hover:shadow-lg hover:shadow-purple-500/25 active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                                                    className="w-full py-3.5 bg-brand-600 text-white rounded-xl font-bold hover:shadow-sm hover:shadow-brand-500/25 active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                                                 >
                                                     {isLoadingAi ? (
                                                         <>
@@ -339,7 +339,7 @@ export default function DestinationReplacementModal({
                                                     ) : (
                                                         <>
                                                             <SparklesIcon className="w-5 h-5" />
-                                                            <span>Minta Saran AI</span>
+                                                            <span>Cari pengganti</span>
                                                         </>
                                                     )}
                                                 </button>
@@ -356,11 +356,11 @@ export default function DestinationReplacementModal({
                                                 {aiSuggestions.length > 0 && (
                                                     <div className="space-y-3 pt-2">
                                                         <div className="flex items-center justify-between">
-                                                            <h4 className="text-sm font-bold text-gray-900 dark:text-white flex items-center gap-2">
-                                                                <SparklesIcon className="w-4 h-4 text-purple-500" />
-                                                                Rekomendasi AI
+                                                            <h4 className="text-sm font-bold text-headline flex items-center gap-2">
+                                                                <SparklesIcon className="w-4 h-4 text-brand-500" />
+                                                                Pengganti yang cocok
                                                             </h4>
-                                                            <span className="text-xs px-2 py-0.5 bg-purple-100 text-purple-700 rounded-full font-medium">
+                                                            <span className="text-xs px-2 py-0.5 bg-brand-100 text-brand-700 rounded-full font-medium">
                                                                 {aiSuggestions.length} Opsi
                                                             </span>
                                                         </div>
@@ -369,25 +369,25 @@ export default function DestinationReplacementModal({
                                                                 <button
                                                                     key={dest.id}
                                                                     onClick={() => handleSelect(dest)}
-                                                                    className="w-full p-4 bg-gradient-to-br from-purple-50/50 to-indigo-50/50 dark:from-purple-900/10 dark:to-indigo-900/10 border border-purple-100 dark:border-purple-800/30 hover:border-purple-300 dark:hover:border-purple-600 hover:shadow-md rounded-xl text-left transition-all group relative overflow-hidden"
+                                                                    className="w-full p-4 bg-brand-50/50 dark:from-purple-900/10 dark:to-indigo-900/10 border border-brand-100 dark:border-brand-800/30 hover:border-brand-300 dark:hover:border-brand-600 hover:shadow-md rounded-xl text-left transition-all group relative overflow-hidden"
                                                                 >
-                                                                    <div className="absolute top-0 right-0 w-16 h-16 bg-gradient-to-br from-purple-500/5 to-indigo-500/5 rounded-full -mr-8 -mt-8 pointer-events-none"></div>
+                                                                    <div className="absolute top-0 right-0 w-16 h-16 bg-brand-500/5 rounded-full -mr-8 -mt-8 pointer-events-none"></div>
 
                                                                     <div className="flex items-start gap-4 relative z-10">
-                                                                        <div className="w-14 h-14 bg-white dark:bg-gray-800 rounded-lg overflow-hidden flex-shrink-0 border border-purple-100 dark:border-purple-900/50 shadow-sm">
+                                                                        <div className="w-14 h-14 bg-main rounded-lg overflow-hidden flex-shrink-0 border border-brand-100 dark:border-brand-900/50 shadow-sm">
                                                                             {dest.image_url ? (
-                                                                                <img src={dest.image_url} alt={dest.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
+                                                                                <img src={dest.image_url} alt={dest.name} className="w-full h-full object-cover group- transition-transform duration-500" />
                                                                             ) : (
-                                                                                <div className="flex items-center justify-center w-full h-full text-purple-300">
+                                                                                <div className="flex items-center justify-center w-full h-full text-brand-300">
                                                                                     <MapPinIcon className="w-6 h-6" />
                                                                                 </div>
                                                                             )}
                                                                         </div>
                                                                         <div className="flex-1 min-w-0">
                                                                             <div className="flex justify-between">
-                                                                                <h4 className="font-bold text-gray-900 dark:text-white truncate group-hover:text-purple-600 transition-colors">{dest.name}</h4>
+                                                                                <h4 className="font-bold text-headline truncate group-hover:text-brand-600 transition-colors">{dest.name}</h4>
                                                                                 {dest.score && (
-                                                                                    <span className="text-[10px] uppercase font-bold text-purple-500 bg-purple-50 dark:bg-purple-900/30 px-2 py-0.5 rounded-md self-start">
+                                                                                    <span className="text-[10px] uppercase font-bold text-brand-500 bg-brand-50 dark:bg-brand-900/30 px-2 py-0.5 rounded-md self-start">
                                                                                         Cocok
                                                                                     </span>
                                                                                 )}
@@ -395,7 +395,7 @@ export default function DestinationReplacementModal({
                                                                             <p className="text-xs text-gray-500 mt-1 line-clamp-1">{dest.description}</p>
 
                                                                             <div className="flex items-center gap-2 text-xs text-gray-400 mt-2">
-                                                                                <span className="font-medium text-purple-600 dark:text-purple-400">Rp {Number(dest.min_ticket_price || 0).toLocaleString('id-ID')}</span>
+                                                                                <span className="font-medium text-brand-600 dark:text-brand-400">Rp {Number(dest.min_ticket_price || 0).toLocaleString('id-ID')}</span>
                                                                                 <span>•</span>
                                                                                 <span>{dest.rating} ★</span>
                                                                             </div>
@@ -412,10 +412,10 @@ export default function DestinationReplacementModal({
                                 </Tab.Group>
 
                                 {/* Footer */}
-                                <div className="px-6 py-4 bg-gray-50/80 dark:bg-gray-800/80 border-t border-gray-100 dark:border-gray-700 flex justify-end">
+                                <div className="px-6 py-4 bg-gray-50/80 dark:bg-gray-800/80 border-t border-secondary flex justify-end">
                                     <button
                                         onClick={onClose}
-                                        className="px-6 py-2.5 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-200 rounded-xl font-bold hover:bg-gray-50 dark:hover:bg-gray-600 transition-all shadow-sm"
+                                        className="px-6 py-2.5 bg-main border border-secondary text-gray-700 dark:text-gray-200 rounded-xl font-bold hover:bg-gray-50 dark:hover:bg-gray-600 transition-all shadow-sm"
                                     >
                                         Batal
                                     </button>

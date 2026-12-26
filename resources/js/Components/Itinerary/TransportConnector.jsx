@@ -46,17 +46,17 @@ export default function TransportConnector({
             */}
 
             {/* Vertical Line through */}
-            <div className="absolute top-0 bottom-0 left-8 w-0.5 border-l-2 border-dashed border-gray-300 dark:border-gray-600 group-hover:border-teal-400 transition-colors h-full -z-10" style={{ left: '2rem' }}></div>
+            <div className="absolute top-0 bottom-0 left-8 w-0.5 border-l-2 border-dashed border-secondary group-hover:border-brand-400 transition-colors h-full -z-10" style={{ left: '2rem' }}></div>
 
             {/* Transport Info Box */}
-            <div className="relative z-10 flex items-center gap-3 px-4 py-1.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-full text-xs shadow-sm group-hover:shadow-md group-hover:border-teal-300 transition-all">
+            <div className="relative z-10 flex items-center gap-3 px-4 py-1.5 bg-main border border-secondary rounded-full text-xs shadow-sm group-hover:shadow-md group-hover:border-brand-300 transition-all">
                 {/* Transport Icon */}
-                <span className="text-base bg-gray-100 dark:bg-gray-700 p-1 rounded-full">
+                <span className="text-base bg-secondary/60 p-1 rounded-full">
                     {isMotor ? '🏍️' : '🚗'}
                 </span>
 
                 {/* Distance */}
-                <span className="text-gray-600 dark:text-gray-400 font-medium whitespace-nowrap">
+                <span className="text-paragraph font-medium whitespace-nowrap">
                     {formatDistance(distance)} • ~{minutes} mnt
                 </span>
 
@@ -64,7 +64,7 @@ export default function TransportConnector({
                 <span className="w-1 h-1 bg-gray-300 dark:bg-gray-600 rounded-full"></span>
 
                 {/* Estimated Cost */}
-                <span className="text-teal-600 dark:text-teal-400 font-bold whitespace-nowrap">
+                <span className="text-brand-600 dark:text-brand-400 font-bold whitespace-nowrap">
                     {formatCost(cost)}
                 </span>
             </div>

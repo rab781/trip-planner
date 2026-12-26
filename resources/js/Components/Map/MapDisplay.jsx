@@ -161,7 +161,7 @@ export default function MapDisplay({
                                             />
                                             <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
                                             <div className="absolute bottom-2 left-3 right-3">
-                                                <h3 className="font-bold text-white text-base leading-tight drop-shadow-lg">
+                                                <h3 className="font-bold text-white text-base leading-tight drop-shadow-sm">
                                                     {destination.name}
                                                 </h3>
                                             </div>
@@ -233,7 +233,7 @@ export default function MapDisplay({
                                             onClick={() => onMarkerClick(destination)}
                                             className={`w-full py-2 px-4 rounded-lg text-sm font-semibold transition-all duration-200 ${isSelected
                                                     ? 'bg-red-50 text-red-600 hover:bg-red-100 border border-red-200'
-                                                    : 'bg-gradient-to-r from-blue-500 to-blue-600 text-white hover:from-blue-600 hover:to-blue-700 shadow-sm'
+                                                    : 'bg-blue-500 text-white hover:from-blue-600 hover:to-blue-700 shadow-sm'
                                                 }`}
                                         >
                                             {isSelected ? '✕ Hapus dari Itinerary' : '+ Tambah ke Itinerary'}
@@ -277,7 +277,7 @@ export default function MapDisplay({
             </MapContainer>
 
             {/* Legend */}
-            <div className="absolute bottom-4 left-4 bg-white/95 backdrop-blur-sm rounded-lg shadow-lg p-3 z-[1000]">
+            <div className="absolute bottom-4 left-4 bg-white/95 backdrop-blur-sm rounded-lg shadow-sm p-3 z-[1000]">
                 <p className="text-xs font-medium text-gray-700 mb-2">Zona Wisata</p>
                 <div className="space-y-1">
                     {Object.entries(zoneColors).slice(0, 4).map(([id, color]) => (

@@ -22,7 +22,7 @@ export default function AdminLogin({ status }) {
 
     return (
         <>
-            <Head title="Admin Login - Smart Trip Planner" />
+            <Head title="Masuk admin - Serute" />
 
             <div className="flex min-h-screen items-center justify-center bg-background p-4 transition-colors duration-300 sm:p-6">
                 <div className="w-full max-w-md space-y-6">
@@ -34,7 +34,7 @@ export default function AdminLogin({ status }) {
                             <ShieldCheckIcon className="h-8 w-8" />
                         </span>
                         <h1 className="text-h3 text-headline">Admin Panel</h1>
-                        <p className="mt-2 text-sm text-paragraph">Smart Trip Planner - Bandung Tourism</p>
+                        <p className="mt-2 text-sm text-paragraph">Panel admin Serute</p>
                     </header>
 
                     <Card>

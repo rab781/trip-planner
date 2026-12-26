@@ -61,15 +61,14 @@ export default function CompleteBudgetSummary({
     };
 
     return (
-        <div className={`glass-card rounded-2xl overflow-hidden border border-white/20 shadow-lg ${isSticky ? 'sticky top-24' : ''} ${className}`}>
+        <div className={`border border-secondary bg-main rounded-card overflow-hidden ${isSticky ? 'sticky top-24' : ''} ${className}`}>
             {/* Header */}
-            <div className="p-5 bg-gradient-to-r from-teal-600 to-teal-700 text-white relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-24 h-24 bg-white/10 rounded-full -mr-10 -mt-10 blur-xl" />
+            <div className="p-5 bg-brand-700 text-white relative overflow-hidden dark:bg-brand-800">
                 <h3 className="font-bold font-display text-lg flex items-center gap-2 relative z-10">
                     <CurrencyDollarIcon className="w-6 h-6" />
                     Estimasi Biaya
                 </h3>
-                <p className="text-teal-100 text-sm mt-1 relative z-10">
+                <p className="text-brand-100 text-sm mt-1 relative z-10">
                     Perkiraan untuk {paxCount} orang
                 </p>
             </div>
@@ -80,48 +79,48 @@ export default function CompleteBudgetSummary({
                 <div className="space-y-4">
                     {/* Tickets */}
                     <div className="flex items-center justify-between group">
-                        <div className="flex items-center gap-3 text-gray-600 dark:text-gray-300 group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">
-                            <div className="p-2 bg-teal-50 dark:bg-teal-900/30 rounded-lg group-hover:scale-110 transition-transform">
+                        <div className="flex items-center gap-3 text-paragraph group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
+                            <div className="p-2 bg-brand-50 dark:bg-brand-900/30 rounded-lg group- transition-transform">
                                 <TicketIcon className="w-4 h-4" />
                             </div>
                             <span className="text-sm font-medium">Tiket Masuk</span>
                         </div>
-                        <span className="font-semibold text-gray-900 dark:text-white">{formatCurrency(totalTickets)}</span>
+                        <span className="font-semibold text-headline">{formatCurrency(totalTickets)}</span>
                     </div>
 
                     {/* Transport */}
                     <div className="flex items-center justify-between group">
-                        <div className="flex items-center gap-3 text-gray-600 dark:text-gray-300 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
-                            <div className="p-2 bg-blue-50 dark:bg-blue-900/30 rounded-lg group-hover:scale-110 transition-transform">
+                        <div className="flex items-center gap-3 text-paragraph group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                            <div className="p-2 bg-blue-50 dark:bg-blue-900/30 rounded-lg group- transition-transform">
                                 <TruckIcon className="w-4 h-4" />
                             </div>
                             <span className="text-sm font-medium">Transportasi</span>
                         </div>
-                        <span className="font-semibold text-gray-900 dark:text-white">{formatCurrency(totalTransport)}</span>
+                        <span className="font-semibold text-headline">{formatCurrency(totalTransport)}</span>
                     </div>
 
                     {/* Food */}
                     <div className="flex items-center justify-between group">
-                        <div className="flex items-center gap-3 text-gray-600 dark:text-gray-300 group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors">
-                            <div className="p-2 bg-orange-50 dark:bg-orange-900/30 rounded-lg group-hover:scale-110 transition-transform">
+                        <div className="flex items-center gap-3 text-paragraph group-hover:text-headline transition-colors">
+                            <div className="p-2 bg-secondary/60 rounded-lg group- transition-transform">
                                 <BuildingStorefrontIcon className="w-4 h-4" />
                             </div>
                             <span className="text-sm font-medium">Makan (Est.)</span>
                         </div>
-                        <span className="font-semibold text-gray-900 dark:text-white text-sm">
+                        <span className="font-semibold text-headline text-sm">
                             {formatCurrency(totalFoodMin)} - {formatCurrency(totalFoodMax)}
                         </span>
                     </div>
 
                     {/* Parking */}
                     <div className="flex items-center justify-between group">
-                        <div className="flex items-center gap-3 text-gray-600 dark:text-gray-300 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors">
-                            <div className="p-2 bg-purple-50 dark:bg-purple-900/30 rounded-lg group-hover:scale-110 transition-transform">
+                        <div className="flex items-center gap-3 text-paragraph group-hover:text-headline transition-colors">
+                            <div className="p-2 bg-secondary/60 rounded-lg group- transition-transform">
                                 <span className="text-sm font-bold">P</span>
                             </div>
                             <span className="text-sm font-medium">Parkir</span>
                         </div>
-                        <span className="font-semibold text-gray-900 dark:text-white">{formatCurrency(totalParking)}</span>
+                        <span className="font-semibold text-headline">{formatCurrency(totalParking)}</span>
                     </div>
                 </div>
 
@@ -131,8 +130,8 @@ export default function CompleteBudgetSummary({
                 {/* Total */}
                 <div>
                     <div className="flex items-center justify-between mb-1">
-                        <span className="font-bold text-gray-900 dark:text-white">Total Estimasi</span>
-                        <span className="font-bold text-teal-600 dark:text-teal-400 text-lg">
+                        <span className="font-bold text-headline">Total Estimasi</span>
+                        <span className="font-bold text-brand-600 dark:text-brand-400 text-lg">
                             {formatCurrency(grand_total.min)}
                         </span>
                     </div>
@@ -141,7 +140,7 @@ export default function CompleteBudgetSummary({
                             sampai {formatCurrency(grand_total.max)}
                         </div>
                     )}
-                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                    <p className="text-xs text-paragraph mt-1">
                         ~ {formatCurrency((grand_total.min || 0) / paxCount)} / orang
                     </p>
                 </div>
@@ -162,20 +161,20 @@ export default function CompleteBudgetSummary({
                 {/* Per Day Breakdown (Collapsible) */}
                 {per_day.length > 0 && (
                     <details className="group">
-                        <summary className="cursor-pointer py-2 text-sm text-teal-600 dark:text-teal-400 font-semibold hover:text-teal-700 dark:hover:text-teal-300 flex items-center justify-center gap-2 transition-colors">
+                        <summary className="cursor-pointer py-2 text-sm text-brand-600 dark:text-brand-400 font-semibold hover:text-brand-700 dark:hover:text-brand-300 flex items-center justify-center gap-2 transition-colors">
                             <span>Lihat Detail Harian</span>
                             <ChevronDownIcon className="w-4 h-4 transition-transform group-open:rotate-180" />
                         </summary>
-                        <div className="mt-4 space-y-3 animate-fade-down">
+                        <div className="mt-4 space-y-3 ">
                             {per_day.map((day, index) => (
-                                <div key={index} className="p-3 bg-white/50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-700 rounded-xl text-sm">
+                                <div key={index} className="p-3 bg-white/50 dark:bg-gray-800/50 border border-secondary rounded-xl text-sm">
                                     <div className="flex items-center justify-between mb-2 font-medium">
-                                        <span className="text-gray-900 dark:text-white">Hari {day.day}</span>
-                                        <span className="text-teal-600 dark:text-teal-400">
+                                        <span className="text-headline">Hari {day.day}</span>
+                                        <span className="text-brand-600 dark:text-brand-400">
                                             {formatCurrency(day.subtotal?.min)}
                                         </span>
                                     </div>
-                                    <div className="grid grid-cols-2 gap-y-1 gap-x-4 text-xs text-gray-500 dark:text-gray-400">
+                                    <div className="grid grid-cols-2 gap-y-1 gap-x-4 text-xs text-paragraph">
                                         <div className="flex justify-between"><span>Tiket:</span> <span>{formatCurrency(day.tickets)}</span></div>
                                         <div className="flex justify-between"><span>Trans:</span> <span>{formatCurrency(day.transport)}</span></div>
                                         <div className="flex justify-between"><span>Makan:</span> <span>{formatCurrency(day.food_estimate?.min)}</span></div>
@@ -189,8 +188,8 @@ export default function CompleteBudgetSummary({
             </div>
 
             {/* Footer Note */}
-            <div className="px-5 py-3 bg-gray-50/50 dark:bg-gray-800/50 border-t border-gray-100 dark:border-gray-700">
-                <p className="text-[10px] text-gray-500 dark:text-gray-400 text-center flex items-center justify-center gap-1">
+            <div className="px-5 py-3 bg-gray-50/50 dark:bg-gray-800/50 border-t border-secondary">
+                <p className="text-[10px] text-paragraph text-center flex items-center justify-center gap-1">
                     <InformationCircleIcon className="w-3 h-3" />
                     Harga adalah estimasi rata-rata & dapat berubah.
                 </p>

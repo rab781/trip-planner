@@ -1,7 +1,7 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, usePage } from '@inertiajs/react';
 import { useState, useEffect } from 'react';
-import EmptyStateIllustration from '@/Components/Illustrations/EmptyStateIllustration';
+import RouteMark from '@/Components/RouteMark';
 import Card, { CardBody, CardFooter, CardHeader } from '@/Components/UI/Card';
 import {
     ArrowRightIcon,
@@ -228,11 +228,9 @@ export default function Dashboard() {
                     ) : recentItineraries.length === 0 ? (
                         <Card>
                             <CardBody className="flex flex-col items-center text-center">
-                                <div className="mb-6 w-56 max-w-full">
-                                    <EmptyStateIllustration />
-                                </div>
+                                <RouteMark className="mb-5 h-14 w-14" />
                                 <h3 className="text-h4 text-headline">Belum ada rencana</h3>
-                                <p className="mb-6 mt-2 text-paragraph">Mulai petualanganmu sekarang.</p>
+                                <p className="mb-6 mt-2 max-w-sm text-paragraph">Pilih jumlah hari dan budget, lalu Serute menyusun jadwal dan menghitung biayanya.</p>
                                 <Link href={route('itineraries.create')} className={linkButton}>
                                     <PlusIcon className="h-5 w-5" aria-hidden="true" />
                                     Buat rencana

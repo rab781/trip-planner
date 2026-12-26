@@ -72,7 +72,7 @@ export function ThemeToggle({ className = '', size = 'md', showLabel = false }) 
                     `}
                 >
                     <svg
-                        className={`${iconSizes[size]} text-indigo-400`}
+                        className={`${iconSizes[size]} text-brand-400`}
                         fill="currentColor"
                         viewBox="0 0 24 24"
                     >
@@ -82,7 +82,7 @@ export function ThemeToggle({ className = '', size = 'md', showLabel = false }) 
             </button>
 
             {showLabel && (
-                <span className="text-sm text-gray-600 dark:text-gray-300">
+                <span className="text-sm text-paragraph">
                     {theme === 'dark' ? 'Dark' : 'Light'}
                     {isSystemPreference && ' (Auto)'}
                 </span>
@@ -107,14 +107,14 @@ export function ThemeSelector({ className = '' }) {
                 className="
                     appearance-none
                     w-full px-4 py-2 pr-10
-                    bg-white dark:bg-gray-800
-                    border border-gray-200 dark:border-gray-600
+                    bg-main
+                    border border-secondary
                     rounded-lg
                     text-gray-700 dark:text-gray-200
                     text-sm
                     cursor-pointer
                     transition-colors duration-200
-                    focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent
+                    focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent
                 "
                 aria-label="Select theme"
             >

@@ -1,3 +1,4 @@
+import Wordmark from '@/Components/Wordmark';
 import Button from '@/Components/UI/Button';
 import { useState } from 'react';
 import { Link, usePage } from '@inertiajs/react';
@@ -90,15 +91,7 @@ export default function AdminLayout({ children }) {
             >
                 {/* Logo */}
                 <div className="flex h-16 shrink-0 items-center justify-between border-b border-secondary px-4">
-                    <Link
-                        href={route('admin.dashboard')}
-                        className="flex items-center gap-2.5 rounded-control"
-                    >
-                        <span className="flex h-8 w-8 items-center justify-center rounded-control bg-button text-sm font-bold text-button-text">
-                            TP
-                        </span>
-                        <span className="font-display text-base font-semibold text-headline">Trip Planner</span>
-                    </Link>
+                    <Wordmark href={route('admin.dashboard')} />
                     <Button
                         variant="ghost"
                         aria-label="Tutup menu"
