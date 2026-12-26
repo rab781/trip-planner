@@ -28,6 +28,7 @@
         "@dnd-kit/utilities": "^3.2.2",
         "@hello-pangea/dnd": "^18.0.1",
         "@heroicons/react": "^2.2.0",
+        "gsap": "^3.15.1",
         "leaflet": "^1.9.4",
         "react-leaflet": "^4.2.1"
     }

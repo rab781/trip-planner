@@ -15,12 +15,12 @@ export default function DestinationBadges({ badges = [], size = 'md', maxShow = 
     };
 
     const badgeColors = {
-        rating: 'bg-yellow-100 text-yellow-800',
-        budget: 'bg-green-100 text-green-800',
-        popular: 'bg-orange-100 text-orange-800',
-        solo: 'bg-blue-100 text-blue-800',
-        family: 'bg-purple-100 text-purple-800',
-        photo: 'bg-pink-100 text-pink-800',
+        rating: 'bg-accent-100 text-accent-900',
+        budget: 'bg-brand-100 text-brand-900',
+        popular: 'bg-accent-200 text-accent-900',
+        solo: 'bg-secondary text-headline',
+        family: 'bg-secondary text-headline',
+        photo: 'bg-secondary text-headline',
         default: 'bg-secondary text-paragraph',
     };
 

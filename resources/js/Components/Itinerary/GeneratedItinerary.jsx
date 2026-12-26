@@ -369,7 +369,7 @@ export default function GeneratedItinerary({
                 </div>
                 <h3 className="mb-2 text-h4 text-headline">Sedang merancang perjalanan...</h3>
                 <p className="max-w-sm text-paragraph">
-                    AI sedang memilih destinasi terbaik yang sesuai dengan preferensi Anda.
+                    Memilih tempat yang sesuai dengan preferensi Anda.
                 </p>
             </div>
         );
@@ -393,7 +393,7 @@ export default function GeneratedItinerary({
         <div className="space-y-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                    <h2 className="text-h4 text-headline">Hasil rekomendasi AI</h2>
+                    <h2 className="text-h4 text-headline">Hasil rencana</h2>
                     <p className="mt-1 text-sm text-paragraph">
                         {totalDestinations} destinasi untuk {days.length} hari perjalanan Anda.
                     </p>

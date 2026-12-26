@@ -15,21 +15,24 @@ export default {
     theme: {
         extend: {
             fontFamily: {
-                sans: ['Figtree', ...defaultTheme.fontFamily.sans],
-                display: ['Outfit', 'sans-serif'], // Premium display font
+                sans: ['"Instrument Sans"', ...defaultTheme.fontFamily.sans],
+                display: ['"Bricolage Grotesque"', '"Instrument Sans"', ...defaultTheme.fontFamily.sans],
             },
 
             fontSize: {
-                // Skala tipografi dari desain.md (judul): 40 / 32 / 24 / 20
-                'h1': ['2.5rem', { lineHeight: '1.15', letterSpacing: '-0.02em' }],
-                'h2': ['2rem', { lineHeight: '1.2', letterSpacing: '-0.015em' }],
-                'h3': ['1.5rem', { lineHeight: '1.25', letterSpacing: '-0.01em' }],
-                'h4': ['1.25rem', { lineHeight: '1.3', letterSpacing: '-0.005em' }],
+                // Skala judul. 'hero' hanya untuk halaman utama.
+                'hero': ['clamp(2.5rem, 1.5rem + 4.4vw, 4.25rem)', { lineHeight: '1.02', letterSpacing: '-0.035em' }],
+                'h1': ['2.25rem', { lineHeight: '1.1', letterSpacing: '-0.03em' }],
+                'h2': ['1.75rem', { lineHeight: '1.15', letterSpacing: '-0.025em' }],
+                'h3': ['1.375rem', { lineHeight: '1.25', letterSpacing: '-0.015em' }],
+                'h4': ['1.125rem', { lineHeight: '1.3', letterSpacing: '-0.01em' }],
             },
 
             borderRadius: {
-                'card': '16px',    // kartu
-                'control': '12px', // tombol dan input
+                // Radius bertingkat menurut peran, bukan satu nilai untuk semuanya.
+                'photo': '6px',    // foto dan peta
+                'control': '8px',  // tombol dan input
+                'card': '10px',    // kartu dan panel
             },
 
             colors: {
@@ -37,8 +40,8 @@ export default {
                 // sehingga kelas yang sama berfungsi di mode terang dan gelap.
                 // Format "R G B" + <alpha-value> agar modifier /opacity tetap jalan.
                 background: {
-                    light: '#fdfbf7', // Soft Sand
-                    dark: '#0f172a',  // Midnight Slate
+                    light: '#eef2ec', // Kabut
+                    dark: '#0e1a16',  // Hutan malam
                     DEFAULT: 'rgb(var(--c-bg) / <alpha-value>)',
                 },
 
@@ -50,7 +53,7 @@ export default {
                 },
                 secondary: {
                     DEFAULT: 'rgb(var(--c-secondary) / <alpha-value>)',   // latar muted, border
-                    dark: '#334155',
+                    dark: '#284038',
                 },
                 highlight: {
                     DEFAULT: 'rgb(var(--c-highlight) / <alpha-value>)',   // emas: status dan budget
@@ -63,64 +66,57 @@ export default {
                 // Teks utama dan isi (kontras AA di kedua mode)
                 headline: {
                     DEFAULT: 'rgb(var(--c-headline) / <alpha-value>)',
-                    light: '#0f172a',
-                    dark: '#f1f5f9',
+                    light: '#14251f',
+                    dark: '#eaf0ea',
                 },
                 paragraph: {
                     DEFAULT: 'rgb(var(--c-paragraph) / <alpha-value>)',
-                    light: '#475569',
-                    dark: '#94a3b8',
+                    light: '#44534c',
+                    dark: '#9dafa5',
                 },
 
                 // Semantic Colors
                 brand: {
-                    50: '#f0fdfa',
-                    100: '#ccfbf1',
-                    200: '#99f6e4',
-                    300: '#5eead4',
-                    400: '#2dd4bf',
-                    500: '#14b8a6',
-                    600: '#0d9488',
-                    700: '#0f766e', // Primary Brand (Deep Ocean Teal)
-                    800: '#115e59',
-                    900: '#134e4a',
-                    950: '#042f2e',
-                    DEFAULT: '#0f766e',
+                    50: '#edf5f0',
+                    100: '#d6e8dd',
+                    200: '#b0d1be',
+                    300: '#82b59a',
+                    400: '#55926f',
+                    500: '#3a7757',
+                    600: '#2a6648',
+                    700: '#1f5a43', // Hijau teh: aksi utama
+                    800: '#184634',
+                    900: '#123528',
+                    950: '#0a2018',
+                    DEFAULT: '#1f5a43',
                 },
 
                 accent: {
-                    50: '#fffbeb',
-                    100: '#fef3c7',
-                    200: '#fde68a',
-                    300: '#fcd34d',
-                    400: '#fbbf24',
-                    500: '#f59e0b', // Primary Accent (Sunset Gold)
-                    600: '#d97706',
-                    700: '#b45309',
-                    800: '#92400e',
-                    900: '#78350f',
-                    DEFAULT: '#f59e0b',
+                    50: '#fcf7e5',
+                    100: '#f8edc2',
+                    200: '#f1dc8a',
+                    300: '#eacb5e',
+                    400: '#e2b93b', // Belerang: penanda total dan pilihan aktif
+                    500: '#cfa22a',
+                    600: '#ae8120',
+                    700: '#8a6419',
+                    800: '#6b4d17',
+                    900: '#523b14',
+                    DEFAULT: '#e2b93b',
                 },
 
                 surface: {
-                    light: '#ffffff',
-                    dark: '#1e293b',
-                    card: '#ffffff',
-                    'card-dark': '#1e293b',
+                    light: '#fbfcf8',
+                    dark: '#15251f',
+                    card: '#fbfcf8',
+                    'card-dark': '#15251f',
                 },
             },
 
-            // Custom Animation
+            // Gerak: hanya yang dipakai komponen. Tidak ada animasi mengambang.
             animation: {
-                'fade-in': 'fadeIn 0.5s ease-out forwards',
-                'fade-in-up': 'fadeInUp 0.6s ease-out forwards',
-                'fade-in-down': 'fadeInDown 0.6s ease-out forwards',
-                'slide-up': 'slideUp 0.4s ease-out forwards',
-                'float': 'float 3s ease-in-out infinite',
-                'float-slow': 'float 5s ease-in-out infinite',
-                'pulse-soft': 'pulseSoft 2s ease-in-out infinite',
-                'gradient-shift': 'gradientShift 3s ease infinite',
-                'step-appear': 'stepAppear 0.5s ease-out forwards',
+                'fade-in': 'fadeIn 0.3s ease-out forwards',
+                'slide-up': 'slideUp 0.3s ease-out forwards',
             },
 
             keyframes: {
@@ -128,43 +124,15 @@ export default {
                     '0%': { opacity: '0' },
                     '100%': { opacity: '1' },
                 },
-                fadeInUp: {
-                    '0%': { opacity: '0', transform: 'translateY(20px)' },
-                    '100%': { opacity: '1', transform: 'translateY(0)' },
-                },
-                fadeInDown: {
-                    '0%': { opacity: '0', transform: 'translateY(-20px)' },
-                    '100%': { opacity: '1', transform: 'translateY(0)' },
-                },
                 slideUp: {
                     '0%': { transform: 'translateY(100%)' },
                     '100%': { transform: 'translateY(0)' },
                 },
-                float: {
-                    '0%, 100%': { transform: 'translateY(0)' },
-                    '50%': { transform: 'translateY(-10px)' },
-                },
-                pulseSoft: {
-                    '0%, 100%': { boxShadow: '0 0 0 0 rgba(13, 148, 136, 0.4)' },
-                    '50%': { boxShadow: '0 0 0 12px rgba(13, 148, 136, 0)' },
-                },
-                gradientShift: {
-                    '0%': { backgroundPosition: '0% 50%' },
-                    '50%': { backgroundPosition: '100% 50%' },
-                    '100%': { backgroundPosition: '0% 50%' },
-                },
-                stepAppear: {
-                    '0%': { opacity: '0', transform: 'scale(0.5)' },
-                    '100%': { opacity: '1', transform: 'scale(1)' },
-                }
             },
 
-            // Box shadow for cards
+            // Hanya satu bayangan: untuk benda yang memang melayang di atas isi lain.
             boxShadow: {
-                'card': '0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03)',
-                'card-hover': '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)',
-                'glow-brand': '0 0 20px rgba(15, 118, 110, 0.5)',
-                'glow-accent': '0 0 20px rgba(245, 158, 11, 0.5)',
+                'float': '0 24px 48px -24px rgba(20, 37, 31, 0.45), 0 2px 6px rgba(20, 37, 31, 0.08)',
             },
         },
     },

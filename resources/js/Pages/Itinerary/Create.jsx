@@ -4,7 +4,7 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import GeneratedItinerary from '@/Components/Itinerary/GeneratedItinerary';
 import { selectedTicketIds, ticketQuantities } from '@/Components/Itinerary/ticketSelection';
 import CompleteBudgetSummary from '@/Components/Itinerary/CompleteBudgetSummary';
-import LoadingPlannerIllustration from '@/Components/Illustrations/LoadingPlannerIllustration';
+import RouteMark from '@/Components/RouteMark';
 import { LoadingCompass } from '@/Components/Icons/LoadingSpinner';
 import Alert from '@/Components/UI/Alert';
 import Button from '@/Components/UI/Button';
@@ -338,10 +338,10 @@ export default function Create({ cities = [], zones = [], categories = [], desti
                     className="fixed inset-0 z-50 flex items-center justify-center bg-main/90 p-6 backdrop-blur-sm"
                 >
                     <div className="max-w-md text-center">
-                        <LoadingPlannerIllustration className="mx-auto mb-8 h-64 w-64" />
-                        <h2 className="mb-2 text-h4 text-headline">Sedang menyusun rute terbaik...</h2>
+                        <RouteMark animated className="mx-auto mb-6 h-20 w-20" />
+                        <h2 className="mb-2 text-h4 text-headline">Menyusun rencana Anda</h2>
                         <p className="text-paragraph">
-                            AI sedang menganalisis {data.categories.length} kategori pilihan dan mencocokkan dengan preferensi {data.priority}.
+                            Mengelompokkan tempat per zona, lalu menghitung tiket dan ongkos jalan.
                         </p>
                     </div>
                 </div>

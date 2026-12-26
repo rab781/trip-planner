@@ -17,10 +17,21 @@ use Inertia\Inertia;
 // ========================================
 
 Route::get('/', function () {
+    // Indeks tempat di halaman utama memakai data asli, supaya angka dan nama
+    // di sana tidak pernah berbeda dari yang bisa dipilih saat menyusun rencana.
+    $zones = \App\Models\Zone::query()
+        ->whereHas('destinations')
+        ->with(['destinations' => fn ($q) => $q
+            ->select('id', 'zone_id', 'name', 'avg_visit_duration_minutes')
+            ->orderBy('name')])
+        ->orderBy('name')
+        ->get(['id', 'name']);
+
     return Inertia::render('Welcome', [
         'auth' => [
             'user' => auth()->user(),
         ],
+        'zones' => $zones,
     ]);
 })->name('home');
 

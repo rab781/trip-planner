@@ -24,13 +24,13 @@ function CrowdLevelTimeline({ crowdLevel = {} }) {
     const levelConfig = {
         low: { color: 'bg-emerald-400', label: 'Sepi', height: 'h-6' },
         medium: { color: 'bg-amber-400', label: 'Ramai', height: 'h-10' },
-        high: { color: 'bg-rose-400', label: 'Padat', height: 'h-14' },
+        high: { color: 'bg-brand-400', label: 'Padat', height: 'h-14' },
     };
 
     return (
-        <div className="p-4 bg-white/50 dark:bg-gray-800/50 rounded-2xl border border-white/40 shadow-sm backdrop-blur-sm">
+        <div className="p-4 bg-white/50 dark:bg-gray-800/50 rounded-card border border-white/40 shadow-sm backdrop-blur-sm">
             <h4 className="font-semibold text-headline dark:text-white mb-4 text-sm flex items-center gap-2">
-                <UsersIcon className="w-4 h-4 text-teal-500" />
+                <UsersIcon className="w-4 h-4 text-brand-500" />
                 Prediksi Keramaian
             </h4>
 
@@ -66,24 +66,24 @@ function CrowdLevelTimeline({ crowdLevel = {} }) {
  */
 function ActivityCard({ activity }) {
     return (
-        <div className="group p-3 bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 hover:border-teal-200 dark:hover:border-teal-800 hover:shadow-md transition-all">
+        <div className="group p-3 bg-main rounded-xl border border-secondary hover:border-brand-200 dark:hover:border-brand-800 hover:shadow-md transition-all">
             <div className="flex items-start gap-3">
-                <div className="p-2 bg-teal-50 dark:bg-teal-900/30 rounded-lg text-teal-600 dark:text-teal-400 group-hover:scale-110 transition-transform">
+                <div className="p-2 bg-brand-50 dark:bg-brand-900/30 rounded-lg text-brand-600 dark:text-brand-400 group- transition-transform">
                     {activity.photo_spot ? <CameraIcon className="w-5 h-5" /> : <StarIcon className="w-5 h-5" />}
                 </div>
                 <div className="flex-1 min-w-0">
-                    <h5 className="font-semibold text-gray-900 dark:text-white text-sm">{activity.name}</h5>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 line-clamp-2">{activity.description}</p>
+                    <h5 className="font-semibold text-headline text-sm">{activity.name}</h5>
+                    <p className="text-xs text-paragraph mt-0.5 line-clamp-2">{activity.description}</p>
 
                     <div className="flex items-center gap-3 mt-2">
                         {activity.duration_min && (
-                            <span className="text-[10px] bg-gray-100 dark:bg-gray-700 px-2 py-0.5 rounded-full text-gray-600 dark:text-gray-300 flex items-center gap-1">
+                            <span className="text-[10px] bg-secondary/60 px-2 py-0.5 rounded-full text-paragraph flex items-center gap-1">
                                 <ClockIcon className="w-3 h-3" />
                                 {activity.duration_min} mnt
                             </span>
                         )}
                         {activity.photo_spot && (
-                            <span className="text-[10px] bg-pink-50 dark:bg-pink-900/20 px-2 py-0.5 rounded-full text-pink-600 dark:text-pink-400 flex items-center gap-1">
+                            <span className="text-[10px] bg-secondary/60 px-2 py-0.5 rounded-full text-paragraph flex items-center gap-1">
                                 <CameraIcon className="w-3 h-3" />
                                 Spot Foto
                             </span>
@@ -132,7 +132,7 @@ export default function DestinationDetailPanel({ destination, onClose, isSoloMod
                             leaveFrom="opacity-100 translate-y-0 sm:scale-100"
                             leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
                         >
-                            <Dialog.Panel className="relative transform overflow-hidden rounded-t-3xl sm:rounded-3xl bg-surface-light dark:bg-gray-900 text-left shadow-2xl transition-all w-full max-w-3xl border border-white/20">
+                            <Dialog.Panel className="relative transform overflow-hidden rounded-t-3xl sm:rounded-card bg-surface-light dark:bg-gray-900 text-left shadow-sm transition-all w-full max-w-3xl border border-white/20">
 
                                 {/* Hero Header */}
                                 <div className="relative h-64 sm:h-72 group">
@@ -141,17 +141,17 @@ export default function DestinationDetailPanel({ destination, onClose, isSoloMod
                                             <img
                                                 src={destination.image_url}
                                                 alt={destination.name}
-                                                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                                                className="w-full h-full object-cover transition-transform duration-700 group-"
                                             />
                                         </div>
                                     ) : (
-                                        <div className="w-full h-full bg-gradient-to-br from-teal-400 to-indigo-600 flex items-center justify-center">
+                                        <div className="w-full h-full bg-brand-800 flex items-center justify-center">
                                             <MapPinIcon className="w-20 h-20 text-white/30" />
                                         </div>
                                     )}
 
                                     {/* Gradient Overlay */}
-                                    <div className="absolute inset-0 bg-gradient-to-t from-gray-900 via-gray-900/40 to-transparent" />
+                                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />
 
                                     {/* Close Button */}
                                     <button
@@ -187,7 +187,7 @@ export default function DestinationDetailPanel({ destination, onClose, isSoloMod
                                 </div>
 
                                 {/* Content Body */}
-                                <div className="p-6 sm:p-8 space-y-8 bg-gradient-to-b from-gray-50 to-white dark:from-gray-900 dark:to-gray-800">
+                                <div className="p-6 sm:p-8 space-y-8 bg-main">
 
                                     {/* Key Stats Grid */}
                                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
@@ -203,8 +203,8 @@ export default function DestinationDetailPanel({ destination, onClose, isSoloMod
                                                 label: 'Durasi',
                                                 value: `${destination.avg_duration || 60} mnt`,
                                                 icon: ClockIcon,
-                                                color: 'text-orange-500',
-                                                bg: 'bg-orange-50 dark:bg-orange-900/20'
+                                                color: 'text-accent-500',
+                                                bg: 'bg-accent-50 dark:bg-accent-900/20'
                                             },
                                             {
                                                 label: 'Waktu Terbaik',
@@ -218,15 +218,15 @@ export default function DestinationDetailPanel({ destination, onClose, isSoloMod
                                                 value: `Rp ${Number(destination.parking_fee || 0).toLocaleString('id-ID')}`,
                                                 icon: UsersIcon, // Using UsersIcon as generic parking/facility icon
                                                 color: 'text-gray-500',
-                                                bg: 'bg-gray-100 dark:bg-gray-800'
+                                                bg: 'bg-secondary/60'
                                             }
                                         ].map((stat, idx) => (
-                                            <div key={idx} className="p-3 bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm hover:shadow-md transition-shadow">
+                                            <div key={idx} className="p-3 bg-main rounded-card border border-secondary shadow-sm hover:shadow-md transition-shadow">
                                                 <div className={`w-8 h-8 ${stat.bg} ${stat.color} rounded-lg flex items-center justify-center mb-2`}>
                                                     <stat.icon className="w-5 h-5" />
                                                 </div>
                                                 <p className="text-[10px] uppercase tracking-wider text-gray-400 font-semibold">{stat.label}</p>
-                                                <p className="font-bold text-gray-900 dark:text-white text-sm whitespace-nowrap">{stat.value}</p>
+                                                <p className="font-bold text-headline text-sm whitespace-nowrap">{stat.value}</p>
                                             </div>
                                         ))}
                                     </div>
@@ -253,7 +253,7 @@ export default function DestinationDetailPanel({ destination, onClose, isSoloMod
                                                         <h3 className="text-lg font-bold font-display text-headline dark:text-white">
                                                             Aktivitas Seru
                                                         </h3>
-                                                        <span className="text-xs font-medium px-2 py-1 bg-teal-50 dark:bg-teal-900/30 text-teal-600 dark:text-teal-400 rounded-full">
+                                                        <span className="text-xs font-medium px-2 py-1 bg-brand-50 dark:bg-brand-900/30 text-brand-600 dark:text-brand-400 rounded-full">
                                                             {activities.length} Aktivitas
                                                         </span>
                                                     </div>
@@ -270,7 +270,7 @@ export default function DestinationDetailPanel({ destination, onClose, isSoloMod
                                         <div className="space-y-6">
                                             {/* Solo Tips */}
                                             {isSoloMode && destination.solo_tips && (
-                                                <div className="p-5 bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 border border-blue-100 dark:border-blue-800 rounded-2xl">
+                                                <div className="p-5 bg-blue-50 dark:from-blue-900/20 dark:to-indigo-900/20 border border-blue-100 dark:border-blue-800 rounded-card">
                                                     <h4 className="font-bold text-blue-800 dark:text-blue-300 mb-2 flex items-center gap-2">
                                                         <UserIcon className="w-5 h-5" />
                                                         Solo Traveler
@@ -303,13 +303,13 @@ export default function DestinationDetailPanel({ destination, onClose, isSoloMod
                                             )}
 
                                             {/* Food Price (Mini Card) */}
-                                            <div className="p-4 bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 flex items-center gap-3">
-                                                <div className="p-2 bg-rose-50 dark:bg-rose-900/20 rounded-lg text-rose-500">
+                                            <div className="p-4 bg-main rounded-card border border-secondary flex items-center gap-3">
+                                                <div className="p-2 bg-brand-50 dark:bg-brand-900/20 rounded-lg text-brand-500">
                                                     <BuildingStorefrontIcon className="w-5 h-5" />
                                                 </div>
                                                 <div>
                                                     <p className="text-xs text-gray-500">Estimasi Makan</p>
-                                                    <p className="font-semibold text-gray-900 dark:text-white text-sm">
+                                                    <p className="font-semibold text-headline text-sm">
                                                         Rp {foodRange.min.toLocaleString('id-ID')} - {foodRange.max.toLocaleString('id-ID')}
                                                     </p>
                                                 </div>
@@ -319,10 +319,10 @@ export default function DestinationDetailPanel({ destination, onClose, isSoloMod
                                 </div>
 
                                 {/* Action Footer */}
-                                <div className="p-4 sm:px-8 sm:py-6 bg-white dark:bg-gray-900 border-t border-gray-100 dark:border-gray-800 sticky bottom-0 z-20">
+                                <div className="p-4 sm:px-8 sm:py-6 bg-main border-t border-secondary sticky bottom-0 z-20">
                                     <button
                                         onClick={onClose}
-                                        className="w-full py-3.5 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-xl font-bold hover:bg-gray-800 dark:hover:bg-gray-100 transition-colors shadow-lg shadow-gray-200 dark:shadow-none"
+                                        className="w-full py-3.5 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-xl font-bold hover:bg-gray-800 dark:hover:bg-gray-100 transition-colors shadow-sm shadow-gray-200 dark:shadow-none"
                                     >
                                         Tutup Detail
                                     </button>

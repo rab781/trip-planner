@@ -1,7 +1,6 @@
-import ApplicationLogo from '@/Components/ApplicationLogo';
+import Wordmark from '@/Components/Wordmark';
 import Card, { CardBody } from '@/Components/UI/Card';
 import { ThemeToggle } from '@/Components/UI/ThemeToggle';
-import { Link } from '@inertiajs/react';
 
 /**
  * Layout untuk halaman auth (login, register, lupa/reset password, verifikasi).
@@ -14,12 +13,7 @@ export default function GuestLayout({ children }) {
                 <ThemeToggle size="md" />
             </div>
 
-            <Link
-                href="/"
-                className="mb-6 flex items-center rounded-control transition-transform duration-300 hover:scale-105"
-            >
-                <ApplicationLogo className="h-14 w-14 fill-current text-button" />
-            </Link>
+            <Wordmark className="mb-6" />
 
             <Card className="w-full overflow-hidden sm:max-w-md">
                 <CardBody>{children}</CardBody>
