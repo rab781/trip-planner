@@ -287,7 +287,8 @@ class ItineraryGeneratorService
             $dest->calculated_score = round($totalScore, 1);
             $dest->score_breakdown = $scores;
             $dest->badges = $badges;
-            $dest->min_ticket_price = $minPrice;
+            // Budget and display use the mandatory entry ticket, not the cheapest optional add-on.
+            $dest->min_ticket_price = $this->entryTicketPrice($dest);
 
             return $dest;
         });
@@ -580,6 +581,16 @@ class ItineraryGeneratorService
         }
 
         return $sorted;
+    }
+
+    /**
+     * Mandatory entry cost per person: the sum of the variants flagged mandatory.
+     * Optional add-ons (parking, feeding, donations) and alternative prices
+     * (weekend, foreign visitor) are not part of it.
+     */
+    protected function entryTicketPrice(Destination $dest): float
+    {
+        return (float) $dest->ticketVariants->where('is_mandatory', true)->sum('price');
     }
 
     /**

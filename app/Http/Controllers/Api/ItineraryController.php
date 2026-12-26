@@ -15,6 +15,49 @@ use Illuminate\Validation\ValidationException;
 
 class ItineraryController extends Controller
 {
+
+    /** Longest trip and largest group the planner supports. */
+    public const MAX_TRIP_DAYS = 14;
+    public const MAX_PAX = 50;
+
+    /**
+     * Transport cost and vehicle for one leg, using the same tariff and
+     * vehicle-count rules as the generator's budget preview.
+     *
+     * @return array{cost: float|null, mode: string|null}
+     */
+    protected function transportLeg(?float $distanceKm, int $pax, ?string $preferredVehicle): array
+    {
+        if ($distanceKm === null) {
+            return ['cost' => null, 'mode' => null];
+        }
+
+        $calc = app(\App\Services\TransportService::class)->calculateTransportCost($distanceKm, $pax, $preferredVehicle);
+
+        return ['cost' => $calc['cost'], 'mode' => $calc['vehicle_type']];
+    }
+
+    /**
+     * Rejects a date range longer than MAX_TRIP_DAYS days.
+     */
+    protected function maxTripLength(Request $request): \Closure
+    {
+        return function (string $attribute, mixed $value, \Closure $fail) use ($request) {
+            $start = $request->input('start_date');
+            if (! $start || ! $value) {
+                return;
+            }
+            try {
+                $days = \Carbon\Carbon::parse($start)->diffInDays(\Carbon\Carbon::parse($value)) + 1;
+            } catch (\Exception) {
+                return;
+            }
+            if ($days > self::MAX_TRIP_DAYS) {
+                $fail('Rencana maksimal ' . self::MAX_TRIP_DAYS . ' hari.');
+            }
+        };
+    }
+
     // Get /api/itineraries
     public function index(Request $request)
     {
@@ -41,9 +84,9 @@ class ItineraryController extends Controller
             'city_id' => 'required|exists:cities,id',
             'title' => 'required|string|max:255',
             'description' => 'nullable|string',
-            'start_date' => 'required|date',
-            'end_date' => 'required|date|after_or_equal:start_date',
-            'total_pax_count' => 'required|integer|min:1',
+            'start_date' => 'required|date|after_or_equal:today',
+            'end_date' => ['required', 'date', 'after_or_equal:start_date', $this->maxTripLength($request)],
+            'total_pax_count' => 'required|integer|min:1|max:' . self::MAX_PAX,
             'transportation_preference' => 'required|in:MOTOR,CAR',
             'destination_ids' => 'nullable|array',
             'destination_ids.*' => 'exists:destinations,id',
@@ -136,6 +179,7 @@ class ItineraryController extends Controller
                             // Calculate distance from previous destination
                             $distFromPrev = 0;
                             $estTransportCost = 0;
+                            $transportMode = null;
 
                             if ($prevDestination) {
                                 $distFromPrev = DistanceHelper::calculateDistance(
@@ -144,9 +188,10 @@ class ItineraryController extends Controller
                                     $destination->latitude,
                                     $destination->longitude
                                 );
-                                // Estimate transport cost: ~Rp 3000/km for motor, ~Rp 5000/km for car
-                                $costPerKm = $validated['transportation_preference'] === 'MOTOR' ? 3000 : 5000;
-                                $estTransportCost = $distFromPrev === null ? null : $distFromPrev * $costPerKm;
+                                // One shared formula with the generator preview: tariff from the database, vehicle count by group size.
+                                $leg = $this->transportLeg($distFromPrev, (int) $validated['total_pax_count'], $validated['transportation_preference']);
+                                $estTransportCost = $leg['cost'];
+                                $transportMode = $leg['mode'];
                             }
 
                             $itemsToInsert[] = [
@@ -156,6 +201,7 @@ class ItineraryController extends Controller
                                 'sequence_order' => $sequence,
                                 'dist_from_prev_km' => $distFromPrev,
                                 'est_transport_cost' => $estTransportCost,
+                                'transportation_mode' => $transportMode,
                                 'created_at' => now(),
                                 'updated_at' => now(),
                             ];
@@ -187,6 +233,7 @@ class ItineraryController extends Controller
                         // Calculate distance from previous destination
                         $distFromPrev = 0;
                         $estTransportCost = 0;
+                        $transportMode = null;
 
                         if ($prevDestination && $itemsInCurrentDay > 0) {
                             $distFromPrev = DistanceHelper::calculateDistance(
@@ -195,9 +242,10 @@ class ItineraryController extends Controller
                                 $destination->latitude,
                                 $destination->longitude
                             );
-                            // Estimate transport cost: ~Rp 3000/km for motor, ~Rp 5000/km for car
-                            $costPerKm = $validated['transportation_preference'] === 'MOTOR' ? 3000 : 5000;
-                            $estTransportCost = $distFromPrev === null ? null : $distFromPrev * $costPerKm;
+                            // One shared formula with the generator preview: tariff from the database, vehicle count by group size.
+                            $leg = $this->transportLeg($distFromPrev, (int) $validated['total_pax_count'], $validated['transportation_preference']);
+                            $estTransportCost = $leg['cost'];
+                            $transportMode = $leg['mode'];
                         }
 
                         $itemsToInsert[] = [
@@ -207,6 +255,7 @@ class ItineraryController extends Controller
                             'sequence_order' => $sequence,
                             'dist_from_prev_km' => $distFromPrev,
                             'est_transport_cost' => $estTransportCost,
+                            'transportation_mode' => $transportMode,
                             'created_at' => now(),
                             'updated_at' => now(),
                         ];
@@ -311,8 +360,8 @@ class ItineraryController extends Controller
             'title' => 'sometimes|required|string|max:255',
             'description' => 'nullable|string',
             'start_date' => 'sometimes|required|date',
-            'end_date' => 'sometimes|required|date|after_or_equal:start_date',
-            'total_pax_count' => 'sometimes|required|integer|min:1',
+            'end_date' => ['sometimes', 'required', 'date', 'after_or_equal:start_date', $this->maxTripLength($request)],
+            'total_pax_count' => 'sometimes|required|integer|min:1|max:' . self::MAX_PAX,
             'transportation_preference' => 'sometimes|required|in:MOTOR,CAR',
         ]);
 
@@ -491,6 +540,7 @@ class ItineraryController extends Controller
                         // Calculate distance from previous destination
                         $distFromPrev = 0;
                         $estTransportCost = 0;
+                        $transportMode = null;
 
                         if ($prevDestination) {
                             $distFromPrev = DistanceHelper::calculateDistance(
@@ -499,9 +549,10 @@ class ItineraryController extends Controller
                                 $destination->latitude,
                                 $destination->longitude
                             );
-                            // Estimate transport cost: ~Rp 3000/km for motor, ~Rp 5000/km for car
-                            $costPerKm = $itinerary->transportation_preference === 'MOTOR' ? 3000 : 5000;
-                            $estTransportCost = $distFromPrev === null ? null : $distFromPrev * $costPerKm;
+                            // One shared formula with the generator preview: tariff from the database, vehicle count by group size.
+                            $leg = $this->transportLeg($distFromPrev, (int) $itinerary->total_pax_count, $itinerary->transportation_preference);
+                            $estTransportCost = $leg['cost'];
+                            $transportMode = $leg['mode'];
                         }
 
                         $itemsToInsert[] = [
@@ -511,6 +562,7 @@ class ItineraryController extends Controller
                             'sequence_order' => $sequence,
                             'dist_from_prev_km' => $distFromPrev,
                             'est_transport_cost' => $estTransportCost,
+                            'transportation_mode' => $transportMode,
                             'created_at' => now(),
                             'updated_at' => now(),
                         ];
@@ -632,15 +684,15 @@ class ItineraryController extends Controller
     {
         $validated = $request->validate([
             'city_id' => 'required|exists:cities,id',
-            'start_date' => 'required|date',
-            'end_date' => 'required|date|after_or_equal:start_date',
-            'total_pax_count' => 'required|integer|min:1',
+            'start_date' => 'required|date|after_or_equal:today',
+            'end_date' => ['required', 'date', 'after_or_equal:start_date', $this->maxTripLength($request)],
+            'total_pax_count' => 'required|integer|min:1|max:' . self::MAX_PAX,
             'transportation_preference' => 'required|in:MOTOR,CAR',
             'categories' => 'required|array|min:1',
             'categories.*' => 'exists:categories,id',
             'priority' => 'required|in:balanced,budget,popular,rating',
             'pace' => 'required|in:relaxed,normal,packed',
-            'budget_per_day' => 'nullable|integer|min:0',
+            'budget_per_day' => 'nullable|integer|min:0|max:100000000',
             'solo_mode' => 'boolean',
         ]);
 
@@ -686,8 +738,8 @@ class ItineraryController extends Controller
         $validated = $request->validate([
             'city_id' => 'required|exists:cities,id',
             'day_number' => 'required|integer|min:1',
-            'total_days' => 'required|integer|min:1',
-            'total_pax_count' => 'required|integer|min:1',
+            'total_days' => 'required|integer|min:1|max:' . self::MAX_TRIP_DAYS,
+            'total_pax_count' => 'required|integer|min:1|max:' . self::MAX_PAX,
             'transportation_preference' => 'required|in:MOTOR,CAR',
             'categories' => 'required|array|min:1',
             'priority' => 'required|in:balanced,budget,popular,rating',

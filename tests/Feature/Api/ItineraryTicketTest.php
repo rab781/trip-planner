@@ -58,8 +58,8 @@ class ItineraryTicketTest extends TestCase
             'user_id' => $user->id,
             'city_id' => $this->city->id,
             'title' => 'Liburan Bandung',
-            'start_date' => '2026-12-10',
-            'end_date' => '2026-12-11',
+            'start_date' => '2030-12-10',
+            'end_date' => '2030-12-11',
             'total_pax_count' => $pax,
             'transportation_preference' => 'MOTOR',
         ]);
@@ -70,8 +70,8 @@ class ItineraryTicketTest extends TestCase
         return [
             'city_id' => $this->city->id,
             'title' => 'Liburan Bandung',
-            'start_date' => '2026-12-10',
-            'end_date' => '2026-12-11',
+            'start_date' => '2030-12-10',
+            'end_date' => '2030-12-11',
             'total_pax_count' => 2,
             'transportation_preference' => 'MOTOR',
             'days' => [

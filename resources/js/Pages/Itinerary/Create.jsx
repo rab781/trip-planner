@@ -99,6 +99,30 @@ function StepIndicator({ current }) {
  * Step 2: Review Generated Itinerary (drag-drop, regenerate, replace)
  * Step 3: Final Review & Confirm
  */
+// Batas yang sama dengan server (ItineraryController::MAX_PAX / MAX_TRIP_DAYS).
+const MAX_PAX = 50;
+const MAX_TRIP_DAYS = 14;
+
+function maxEndDate(startDate) {
+    if (!startDate) return undefined;
+    const d = new Date(startDate + 'T00:00:00');
+    d.setDate(d.getDate() + MAX_TRIP_DAYS - 1);
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+// Pesan galat dari server dalam bahasa yang dimengerti pengguna.
+function requestErrorMessage(response, result, fallback) {
+    if (response.status === 429) {
+        return 'Terlalu banyak permintaan. Susun rencana dibatasi 5 kali per menit, tunggu sebentar lalu coba lagi.';
+    }
+    if (response.status === 422 && result?.errors) {
+        const first = Object.values(result.errors).flat()[0];
+        if (first) return first;
+    }
+    return fallback;
+}
+
 export default function Create({ cities = [], zones = [], categories = [], destinations = [] }) {
     const [step, setStep] = useState(1);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -195,7 +219,7 @@ export default function Create({ cities = [], zones = [], categories = [], desti
                 setFallbackMessage(result.data.fallback_message || '');
                 setStep(2);
             } else {
-                setGenerationError(result.message || 'Gagal generate itinerary');
+                setGenerationError(requestErrorMessage(response, result, 'Rencana belum bisa disusun. Coba lagi.'));
             }
         } catch (error) {
             console.error('Error generating itinerary:', error);
@@ -244,7 +268,7 @@ export default function Create({ cities = [], zones = [], categories = [], desti
                     d.day === dayNumber ? result.data.day : d
                 ));
             } else {
-                setGenerationError(result.message || `Gagal generate ulang hari ${dayNumber}`);
+                setGenerationError(requestErrorMessage(response, result, `Hari ${dayNumber} belum bisa disusun ulang. Coba lagi.`));
             }
         } catch (error) {
             console.error('Error regenerating day:', error);
@@ -411,14 +435,15 @@ export default function Create({ cities = [], zones = [], categories = [], desti
                                                 label="Jumlah peserta"
                                                 type="number"
                                                 min={1}
+                                                max={MAX_PAX}
                                                 value={data.total_pax_count}
-                                                onChange={(e) => setData('total_pax_count', parseInt(e.target.value) || 1)}
+                                                onChange={(e) => setData('total_pax_count', Math.min(MAX_PAX, Math.max(1, parseInt(e.target.value) || 1)))}
                                                 className="min-w-0 flex-1"
                                             />
                                             <Button
                                                 variant="secondary"
                                                 aria-label="Tambah jumlah peserta"
-                                                onClick={() => setData('total_pax_count', data.total_pax_count + 1)}
+                                                onClick={() => setData('total_pax_count', Math.min(MAX_PAX, data.total_pax_count + 1))}
                                                 className="!px-0 w-10 shrink-0"
                                             >
                                                 +
@@ -442,6 +467,7 @@ export default function Create({ cities = [], zones = [], categories = [], desti
                                             value={data.end_date}
                                             onChange={(e) => setData('end_date', e.target.value)}
                                             min={data.start_date || today}
+                                            max={maxEndDate(data.start_date)}
                                         />
                                     </div>
 

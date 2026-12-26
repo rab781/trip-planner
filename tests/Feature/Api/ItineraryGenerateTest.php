@@ -47,8 +47,8 @@ class ItineraryGenerateTest extends TestCase
 
         return array_merge([
             'city_id' => $city->id,
-            'start_date' => '2026-12-10',
-            'end_date' => '2026-12-11',
+            'start_date' => '2030-12-10',
+            'end_date' => '2030-12-11',
             'total_pax_count' => 2,
             'transportation_preference' => 'CAR',
             'categories' => [$category->id],
@@ -142,8 +142,8 @@ class ItineraryGenerateTest extends TestCase
 
         $this->actingAs($user, 'sanctum')
             ->postJson('/api/itineraries/generate', $this->generatePayload($city, [
-                'start_date' => '2026-12-11',
-                'end_date' => '2026-12-10',
+                'start_date' => '2030-12-11',
+                'end_date' => '2030-12-10',
             ]))
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['end_date']);
@@ -169,8 +169,8 @@ class ItineraryGenerateTest extends TestCase
             ->postJson('/api/itineraries', [
                 'city_id' => $city->id,
                 'title' => 'Liburan Bali',
-                'start_date' => '2026-12-11',
-                'end_date' => '2026-12-10',
+                'start_date' => '2030-12-11',
+                'end_date' => '2030-12-10',
                 'total_pax_count' => 2,
                 'transportation_preference' => 'CAR',
             ])
@@ -189,8 +189,8 @@ class ItineraryGenerateTest extends TestCase
             ->postJson('/api/itineraries', [
                 'city_id' => $city->id,
                 'title' => 'Liburan Bali',
-                'start_date' => '2026-12-10',
-                'end_date' => '2026-12-12',
+                'start_date' => '2030-12-10',
+                'end_date' => '2030-12-12',
                 'total_pax_count' => 0,
                 'transportation_preference' => 'CAR',
             ])
@@ -217,8 +217,8 @@ class ItineraryGenerateTest extends TestCase
             'user_id' => $user->id,
             'city_id' => $city->id,
             'title' => 'Liburan Bali',
-            'start_date' => '2026-12-10',
-            'end_date' => '2026-12-10',
+            'start_date' => '2030-12-10',
+            'end_date' => '2030-12-10',
             'total_pax_count' => 2,
             'transportation_preference' => 'CAR',
         ]);
@@ -253,8 +253,8 @@ class ItineraryGenerateTest extends TestCase
             ->postJson('/api/itineraries', [
                 'city_id' => $city->id,
                 'title' => 'Liburan Bali',
-                'start_date' => '2026-12-10',
-                'end_date' => '2026-12-10',
+                'start_date' => '2030-12-10',
+                'end_date' => '2030-12-10',
                 'total_pax_count' => 2,
                 'transportation_preference' => 'CAR',
                 'days' => [
