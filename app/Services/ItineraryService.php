@@ -134,7 +134,8 @@ class ItineraryService
                 if ($distanceFromPrev !== null) {
                     $transportCalc = $this->transportService->calculateTransportCost(
                         $distanceFromPrev,
-                        $itinerary->total_pax_count
+                        $itinerary->total_pax_count,
+                        $itinerary->transportation_preference
                     );
 
                     $transportCost = $transportCalc['cost'];
@@ -215,7 +216,8 @@ class ItineraryService
                 if ($distanceFromPrev !== null) {
                     $transportCalc = $this->transportService->calculateTransportCost(
                         $distanceFromPrev,
-                        $itinerary->total_pax_count
+                        $itinerary->total_pax_count,
+                        $itinerary->transportation_preference
                     );
 
                     $transportCost = $transportCalc['cost'];
