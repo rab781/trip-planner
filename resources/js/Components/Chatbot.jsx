@@ -61,16 +61,16 @@ export default function Chatbot() {
                 return data.message;
             } else if (response.status === 503 && data.message) {
                 // Chatbot unavailable or misconfigured: the server message is already user-facing.
-                return `${data.message} 🙏`;
+                return data.message;
             } else {
-                return 'Maaf, saya mengalami kesulitan memproses pesan Anda. Silakan coba lagi. 😔';
+                return 'Maaf, saya mengalami kesulitan memproses pesan Anda. Silakan coba lagi.';
             }
         } catch (error) {
             if (error.message === 'timeout') {
                 return 'Koneksi timeout. Server sedang sibuk, coba kirim ulang pesan Anda. ⏱️';
             }
             console.error('Chat API Error:', error);
-            return 'Koneksi ke server gagal. Pastikan Anda terhubung ke internet dan coba lagi. 🔌';
+            return 'Koneksi ke server gagal. Pastikan Anda terhubung ke internet dan coba lagi.';
         }
     };
 
@@ -114,7 +114,7 @@ export default function Chatbot() {
             console.error('Error getting bot response:', error);
             const errorResponse = {
                 id: newMessages.length + 1,
-                text: 'Maaf, terjadi kesalahan. Silakan coba lagi. 😔',
+                text: 'Maaf, terjadi kesalahan. Silakan coba lagi.',
                 sender: 'bot',
                 timestamp: new Date()
             };
@@ -125,14 +125,14 @@ export default function Chatbot() {
     };
 
     const quickQuestions = [
-        '📍 Top 5 destinasi Bandung',
-        '🍜 Kuliner wajib coba',
-        '💰 Estimasi budget 3 hari',
-        '🚗 Sewa mobil atau motor?'
+        'Top 5 destinasi Bandung',
+        'Kuliner wajib coba',
+        'Estimasi budget 3 hari',
+        'Sewa mobil atau motor?'
     ];
 
     const handleQuickQuestion = (question) => {
-        setInputMessage(question.replace(/[📍🗺️💰🍜]/g, '').trim());
+        setInputMessage(question);
     };
 
     return (

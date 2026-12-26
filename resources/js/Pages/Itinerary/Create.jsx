@@ -26,21 +26,21 @@ const STEPS = [
 ];
 
 const PRIORITY_OPTIONS = [
-    { value: 'balanced', label: '⚖️ Seimbang', desc: 'Rating, harga, dan popularitas seimbang' },
-    { value: 'budget', label: '💰 Hemat Budget', desc: 'Prioritaskan destinasi dengan harga terjangkau' },
-    { value: 'popular', label: '🔥 Paling Populer', desc: 'Prioritaskan destinasi yang paling banyak dikunjungi' },
-    { value: 'rating', label: '⭐ Rating Terbaik', desc: 'Prioritaskan destinasi dengan rating tertinggi' },
+    { value: 'balanced', label: 'Seimbang', desc: 'Rating, harga, dan popularitas seimbang' },
+    { value: 'budget', label: 'Hemat Budget', desc: 'Prioritaskan destinasi dengan harga terjangkau' },
+    { value: 'popular', label: 'Paling Populer', desc: 'Prioritaskan destinasi yang paling banyak dikunjungi' },
+    { value: 'rating', label: 'Rating Terbaik', desc: 'Prioritaskan destinasi dengan rating tertinggi' },
 ];
 
 const PACE_OPTIONS = [
-    { value: 'relaxed', label: 'Santai', desc: '2-3 destinasi/hari', icon: '🌴' },
-    { value: 'normal', label: 'Normal', desc: '4 destinasi/hari', icon: '🚶' },
-    { value: 'packed', label: 'Padat', desc: '5-6 destinasi/hari', icon: '🏃' },
+    { value: 'relaxed', label: 'Santai', desc: '2-3 destinasi/hari' },
+    { value: 'normal', label: 'Normal', desc: '4 destinasi/hari' },
+    { value: 'packed', label: 'Padat', desc: '5-6 destinasi/hari' },
 ];
 
 const TRANSPORT_OPTIONS = [
-    { value: 'MOTOR', label: '🏍️ Sepeda motor', desc: 'Lebih cepat, hindari macet' },
-    { value: 'CAR', label: '🚗 Mobil pribadi', desc: 'Lebih nyaman untuk keluarga' },
+    { value: 'MOTOR', label: 'Sepeda motor', desc: 'Lebih cepat, hindari macet' },
+    { value: 'CAR', label: 'Mobil pribadi', desc: 'Lebih nyaman untuk keluarga' },
 ];
 
 /** Indikator tiga langkah: nomor, judul, dan status (selesai, aktif, belum). */
@@ -524,7 +524,6 @@ export default function Create({ cities = [], zones = [], categories = [], desti
                                                     selected={data.pace === opt.value}
                                                     onClick={() => setData('pace', opt.value)}
                                                 >
-                                                    <span aria-hidden="true">{opt.icon}</span>
                                                     {opt.label}
                                                 </Chip>
                                             ))}

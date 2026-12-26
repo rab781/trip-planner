@@ -24,18 +24,6 @@ export default function ItineraryCard({
     const contentId = useId();
     const destination = item.destination;
 
-    // Category icons
-    const categoryIcons = {
-        'Wisata Alam': '🏞️',
-        'Kuliner': '🍜',
-        'Budaya': '🏛️',
-        'Belanja': '🛍️',
-        'Hiburan': '🎢',
-        'Religi': '🕌',
-    };
-
-    const categoryIcon = categoryIcons[destination?.category?.name] || '📍';
-
     // Get ticket variants
     const ticketVariants = destination?.ticket_variants || destination?.ticketVariants || [];
     const mandatoryTicket = ticketVariants.find(t => t.is_mandatory);
@@ -61,7 +49,6 @@ export default function ItineraryCard({
             {/* Destination Info */}
             <div className="min-w-0 flex-1">
                 <div className="mb-1 flex items-center gap-2">
-                    <span className="text-lg" aria-hidden="true">{categoryIcon}</span>
                     <h3 className="truncate text-base font-semibold text-headline">
                         {destination?.name || 'Unknown Destination'}
                     </h3>

@@ -22,7 +22,9 @@ Route::get('/', function () {
     $zones = \App\Models\Zone::query()
         ->whereHas('destinations')
         ->with(['destinations' => fn ($q) => $q
-            ->select('id', 'zone_id', 'name', 'avg_visit_duration_minutes')
+            ->select('id', 'zone_id', 'name', 'avg_visit_duration_minutes', 'latitude', 'longitude')
+            // Tiket masuk termurah (hanya yang wajib), untuk indeks dan peta.
+            ->withMin(['ticketVariants as min_ticket' => fn ($t) => $t->where('is_mandatory', true)], 'price')
             ->orderBy('name')])
         ->orderBy('name')
         ->get(['id', 'name']);

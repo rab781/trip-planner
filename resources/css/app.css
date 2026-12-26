@@ -5,29 +5,29 @@
 /* ========================================
    TOKEN WARNA (sumber nilai semantik)
    Format "R G B", dipakai lewat tailwind.config.js.
-   Palet: kabut pagi, tinta hutan, hijau teh, belerang kawah.
+   Palet dari rambu dan papan jadwal: peron abu, karcis putih, tinta, biru rambu, kuning penanda.
    ======================================== */
 :root {
-    --c-bg: 238 242 236;          /* #eef2ec kabut */
-    --c-surface: 251 252 248;     /* #fbfcf8 kertas */
-    --c-headline: 20 37 31;       /* #14251f tinta hutan, kontras 14:1 di --c-bg */
-    --c-paragraph: 68 83 76;      /* #44534c, kontras 7:1 di --c-bg */
-    --c-button: 31 90 67;         /* #1f5a43 hijau teh */
-    --c-button-text: 251 252 248; /* kertas di atas hijau: 8:1 */
-    --c-secondary: 211 220 210;   /* #d3dcd2 garis dan latar redup */
-    --c-highlight: 138 100 25;    /* #8a6419 belerang gelap untuk teks: 5,2:1 */
+    --c-bg: 232 236 239;          /* #e8ecef peron */
+    --c-surface: 246 247 245;     /* #f6f7f5 karcis */
+    --c-headline: 15 26 36;       /* #0f1a24 tinta, kontras 14:1 di --c-bg */
+    --c-paragraph: 68 80 92;      /* #44505c, kontras 6,7:1 di --c-bg */
+    --c-button: 11 79 156;        /* #0b4f9c biru rambu */
+    --c-button-text: 246 247 245; /* karcis di atas biru: 8,3:1 */
+    --c-secondary: 205 212 218;   /* #cdd4da garis dan latar redup */
+    --c-highlight: 138 98 0;      /* #8a6200 kuning tua untuk teks: 5,3:1 */
     --c-tertiary: 185 28 28;      /* #b91c1c merah */
 }
 
 .dark {
-    --c-bg: 14 26 22;             /* #0e1a16 */
-    --c-surface: 21 37 31;        /* #15251f */
-    --c-headline: 234 240 234;    /* #eaf0ea */
-    --c-paragraph: 157 175 165;   /* #9dafa5, kontras 6,6:1 di surface */
-    --c-button: 143 209 169;      /* #8fd1a9 hijau muda di gelap */
-    --c-button-text: 14 26 22;    /* gelap di atas hijau muda: 9:1 */
-    --c-secondary: 40 60 52;      /* #283c34 */
-    --c-highlight: 226 185 59;    /* #e2b93b belerang */
+    --c-bg: 11 18 25;             /* #0b1219 */
+    --c-surface: 18 28 38;        /* #121c26 */
+    --c-headline: 233 238 243;    /* #e9eef3 */
+    --c-paragraph: 152 167 181;   /* #98a7b5, kontras 6,9:1 di surface */
+    --c-button: 140 185 240;      /* #8cb9f0 biru muda di gelap */
+    --c-button-text: 11 18 25;    /* gelap di atas biru muda: 9,5:1 */
+    --c-secondary: 36 50 66;      /* #243242 */
+    --c-highlight: 242 183 5;     /* #f2b705 kuning */
     --c-tertiary: 248 113 113;    /* #f87171 */
 }
 
@@ -78,7 +78,8 @@
 
 /* Gerak halaman utama. Elemen disembunyikan hanya selama skrip menyiapkan
    animasi (atribut dipasang sebelum cat pertama, dilepas saat siap). */
-[data-motion='pending'] [data-intro] {
+[data-motion='pending'] [data-intro],
+[data-motion='pending'] [data-board-row] {
     opacity: 0;
 }
 
@@ -92,4 +93,12 @@
     to {
         stroke-dashoffset: -10;
     }
+}
+
+/* Peta halaman utama: ubin OpenStreetMap dibuat tenang agar titik zona yang menonjol. */
+.map-tiles-light {
+    filter: grayscale(0.55) contrast(0.95);
+}
+.map-tiles-dark {
+    filter: invert(1) hue-rotate(200deg) grayscale(0.5) brightness(0.8) contrast(0.95);
 }

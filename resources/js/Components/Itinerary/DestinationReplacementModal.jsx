@@ -397,7 +397,7 @@ export default function DestinationReplacementModal({
                                                                             <div className="flex items-center gap-2 text-xs text-gray-400 mt-2">
                                                                                 <span className="font-medium text-brand-600 dark:text-brand-400">Rp {Number(dest.min_ticket_price || 0).toLocaleString('id-ID')}</span>
                                                                                 <span>•</span>
-                                                                                <span>{dest.rating} ★</span>
+                                                                                <span>Rating {dest.rating}</span>
                                                                             </div>
                                                                         </div>
                                                                     </div>

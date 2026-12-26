@@ -43,25 +43,21 @@ export default function BudgetSummary({
             label: 'Tiket Masuk',
             amount: ticket_cost,
             color: '#8B5CF6', // Purple
-            icon: '🎟️',
         },
         {
             label: 'Transportasi',
             amount: transport_cost,
             color: '#3B82F6', // Blue
-            icon: '🚗',
         },
         {
             label: 'Penginapan',
             amount: lodging_cost,
             color: '#10B981', // Green
-            icon: '🏨',
         },
         {
             label: 'Makan (Est.)',
             amount: estimated_food_cost,
             color: '#F59E0B', // Amber
-            icon: '🍜',
         },
     ].filter(cat => cat.amount > 0), [ticket_cost, transport_cost, lodging_cost, estimated_food_cost]);
 
@@ -134,7 +130,6 @@ export default function BudgetSummary({
                                             style={{ backgroundColor: cat.color }}
                                             aria-hidden="true"
                                         />
-                                        <span className="text-base" aria-hidden="true">{cat.icon}</span>
                                         <span className="truncate text-sm text-headline">{cat.label}</span>
                                     </div>
                                     <div className="shrink-0 text-right">
@@ -185,7 +180,7 @@ export default function BudgetSummary({
                         <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-paragraph">
                             {categories.slice(0, 3).map(cat => (
                                 <span key={cat.label} className="flex items-center gap-1 tabular-nums">
-                                    {cat.icon} {formatCurrency(cat.amount)}
+                                    {cat.label}: {formatCurrency(cat.amount)}
                                 </span>
                             ))}
                             <ChevronDownIcon className="h-4 w-4" aria-hidden="true" />

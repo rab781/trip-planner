@@ -119,3 +119,19 @@ Dipakai hanya untuk ritme, hierarki, dan cara menampilkan jadwal. Tidak ada aset
 | [Itinerary peta, Ayana Bali](https://www.awwwards.com/inspiration/map-ltinerary-ayana-bali) | Peta sebagai bagian utama |
 
 Hasil pencarian tidak memuat tanggal rilis yang bisa diverifikasi untuk semua entri. Halaman-halaman ini belum dibuka satu per satu.
+
+---
+
+## Tahap 3: jadwal dan rambu (menggantikan palet hijau teh dan foto hero)
+
+Alasan: tahap 2 masih terbaca sebagai landing page generik (hero teks dan foto, tiga langkah bernomor, daftar fitur) dan foto hero berasal dari gambar buatan AI. Arah baru berangkat dari benda yang memang dekat dengan produknya: papan jadwal keberangkatan dan rambu penunjuk jalan.
+
+- **Palet:** peron `#E8ECEF`, karcis `#F6F7F5`, tinta `#0F1A24`, biru rambu `#0B4F9C`, kuning penanda `#F2B705`. Gelap: `#0B1219` / `#121C26` / `#E9EEF3` / `#8CB9F0`. Kuning hanya untuk jam dan total.
+- **Huruf:** IBM Plex Sans Condensed (judul, angka besar) dan IBM Plex Sans (isi), lewat bunny.net. Angka memakai tabular nums.
+- **Sudut:** foto 3px, kontrol 5px, kartu 6px.
+- **Beranda:** panel kiri dengan judul dan indeks zona, peta semua 26 tempat di kanan (titik berwarna per zona, bisa disaring). Lalu papan jadwal gelap berisi contoh satu hari, pembagian "Anda tentukan / Serute hitung", dan indeks tempat dengan lama kunjungan dan tiket termurah dari database. Tidak ada foto sama sekali.
+- **Dashboard:** perjalanan terdekat sebagai baris papan jadwal, sisanya daftar. Kotak statistik, ubin aksi cepat, dan kartu tips dihapus.
+- **Emoji:** tidak lagi dipakai sebagai ikon antarmuka. Emoji kategori di admin dibiarkan karena itu data buatan admin.
+- **Gerak:** judul per kata dan baris papan muncul berurutan, selebihnya diam. Tetap hanya di beranda, tetap menghormati `prefers-reduced-motion`.
+- **Peta:** ubin OpenStreetMap dengan filter CSS (abu-abu di terang, gelap di mode gelap). Ubin CARTO sempat dicoba tetapi kini meminta kunci API.
+- **Foto:** file di `public/images/hero` dihapus. Foto destinasi di `public/images/destinations` (6 dari 26, asalnya tidak tercatat) belum diganti.

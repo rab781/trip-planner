@@ -51,8 +51,8 @@ export default function TransportConnector({
             {/* Transport Info Box */}
             <div className="relative z-10 flex items-center gap-3 px-4 py-1.5 bg-main border border-secondary rounded-full text-xs shadow-sm group-hover:shadow-md group-hover:border-brand-300 transition-all">
                 {/* Transport Icon */}
-                <span className="text-base bg-secondary/60 p-1 rounded-full">
-                    {isMotor ? '🏍️' : '🚗'}
+                <span className="rounded-control bg-secondary/60 px-2 py-0.5 text-xs font-semibold text-headline">
+                    {isMotor ? 'Motor' : 'Mobil'}
                 </span>
 
                 {/* Distance */}

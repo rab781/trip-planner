@@ -118,9 +118,9 @@ export function ThemeSelector({ className = '' }) {
                 "
                 aria-label="Select theme"
             >
-                <option value="light">☀️ Light</option>
-                <option value="dark">🌙 Dark</option>
-                <option value="system">💻 System</option>
+                <option value="light">Terang</option>
+                <option value="dark">Gelap</option>
+                <option value="system">Ikuti sistem</option>
             </select>
             
             {/* Dropdown arrow */}

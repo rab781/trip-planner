@@ -81,8 +81,8 @@ export default function RoutePolyline({
                             Rute Perjalanan
                         </div>
                         <div className="flex gap-3 text-gray-600">
-                            <span>📏 {formatDistance(routeData.distance)}</span>
-                            <span>⏱️ {formatDuration(routeData.duration)}</span>
+                            <span>{formatDistance(routeData.distance)}</span>
+                            <span>{formatDuration(routeData.duration)}</span>
                         </div>
                     </div>
                 </Popup>
