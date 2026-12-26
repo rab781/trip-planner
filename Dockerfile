@@ -34,6 +34,12 @@ RUN mkdir -p storage/framework/cache/data storage/framework/sessions storage/fra
     && chmod +x /usr/local/bin/entrypoint.sh \
     && php artisan package:discover --ansi
 
+# The base image gives the frankenphp binary a file capability (bind to ports
+# below 1024). Hosts that drop capabilities, such as Render, then refuse to run
+# it ("exec: frankenphp: Operation not permitted"). We listen on a high port, so
+# the capability is not needed.
+RUN setcap -r /usr/local/bin/frankenphp
+
 # Render sets PORT; the entrypoint turns it into the Caddy listen address.
 ENV APP_ENV=production \
     APP_DEBUG=false
